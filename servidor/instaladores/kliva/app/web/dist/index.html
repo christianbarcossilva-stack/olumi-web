@@ -7,7 +7,7 @@
 <meta name="kliva-mode" content="demo">
 <meta name="theme-color" content="#030304">
 <meta name="google" content="notranslate">
-<meta name="kliva-build" content="0.7.1">
+<meta name="kliva-build" content="0.8.0">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOCAzOCI+PHJlY3Qgd2lkdGg9IjM4IiBoZWlnaHQ9IjM4IiByeD0iMTAiIGZpbGw9IiMxRTFGMjMiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNGM0Y0RjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTEyIDl2MjAiIHN0cm9rZS13aWR0aD0iMy4yIi8+PHBhdGggZD0iTTE0LjUgMTkuNWw5LTguMyIgc3Ryb2tlLXdpZHRoPSIyLjQiLz48cGF0aCBkPSJNMTYuNSAyMS41TDI1IDI5IiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWRhc2hhcnJheT0iMS42IDIuNCIgb3BhY2l0eT0iLjYiLz48L2c+PGNpcmNsZSBjeD0iMjYuNSIgY3k9IjkuNSIgcj0iMi44IiBmaWxsPSIjOUQ3Q0ZGIi8+PC9zdmc+Cg==">
 <title>Kliva</title>
 <script>
@@ -116,7 +116,7 @@ a { color: inherit; }
 .brand small { display: block; color: var(--muted); font-size: 12.5px; }
 
 /* ── Estructura ────────────────────────────────────────────────────────── */
-.app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
+.app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .side { display: flex; flex-direction: column; gap: 10px; width: 264px; margin: 14px 0 14px 14px; padding: 16px 12px 12px; border-radius: 30px; overflow: hidden auto; scrollbar-width: none; transition: width var(--t3) var(--mo); }
 .side-head { display: flex; align-items: center; gap: 8px; padding: 0 4px 2px; }
 .side-head .brand { flex: 1 1 auto; }
@@ -318,6 +318,8 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   width: 100%; min-height: 44px; padding: 9px 13px; border: 0; border-radius: 12px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); }
 select { appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }
 textarea { min-height: 80px; resize: vertical; }
+/* Con menos de 16 px, el iPhone agranda la página al entrar a un campo y queda más ancha que la pantalla (se cortaban la campana y la cruz) */
+@media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
 :is(input, select, textarea):focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--accent-ink); }
 ::placeholder { color: var(--faint); opacity: 1; }
 .form { display: flex; flex-direction: column; gap: 16px; }
@@ -486,7 +488,7 @@ button.row:hover { background: var(--surface-2); }
    plano (#root, nivel 0) y lo que se abre arriba en una capa propia (translateZ), así ningún navegador los mezcla. */
 #root { position: relative; z-index: 0; isolation: isolate; height: 100%; }
 .sheet, .palette { position: fixed; inset: 0; z-index: 20; display: flex; -webkit-transform: translateZ(0); transform: translateZ(0); }
-.sheet { justify-content: flex-end; padding: 14px; }
+.sheet { justify-content: flex-end; padding: 14px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 14px; }
 .backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .42); }
 .sheet-panel { position: relative; width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; }
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px 22px; border-bottom: 1px solid var(--line); }
@@ -494,6 +496,18 @@ button.row:hover { background: var(--surface-2); }
 .sheet-body { flex: 1 1 auto; overflow-y: auto; padding: 20px 22px 28px; display: flex; flex-direction: column; gap: 18px; }
 .sheet-body h3 { margin-top: 4px; }
 .photo { display: flex; align-items: center; gap: 14px; }
+.checks { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; gap: 9px; align-items: flex-start; }
+.checks .i { flex: none; width: 17px; height: 17px; margin-top: 2px; color: var(--pass); }
+.checks li[data-ok="false"] .i { color: var(--deny); }
+.checks + p { margin: 11px 0 0; }
+#device-fields { display: grid; }
+.today-row { display: grid; grid-template-columns: minmax(118px, max-content) 1fr; gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.today-row b { font-weight: 600; }
+.today-row[data-tone="deny"] b { color: var(--deny); }
+.today-row[data-tone="warn"] b { color: var(--warn); }
+.today-row span { color: var(--muted); }
+@media (max-width: 520px) { .today-row { grid-template-columns: 1fr; } }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pick label { display: block; padding: 11px 13px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .pick label:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 75%, transparent); }
@@ -550,7 +564,7 @@ button.row:hover { background: var(--surface-2); }
   .sheet { padding: 0; align-items: flex-end; }
   .sheet-panel { width: 100%; height: auto; max-height: 92%; border-radius: 26px 26px 0 0; }
   .sheet-body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-  .palette { padding-top: 8px; }
+  .palette { padding-top: max(8px, env(safe-area-inset-top)); }   /* debajo de la hora y la isla del iPhone */
   @media (prefers-reduced-motion: no-preference) { .sheet-panel { animation-name: sheet-up; } @keyframes sheet-up { from { opacity: 0; transform: translateY(44px) scale(.985); } } }
 }
 
@@ -717,6 +731,7 @@ html .ut-tema-btn { border-radius: 12px; }
 // Estados: ok, tarde, salio_antes, ausente, en_curso (entró y el turno no terminó), sin_salida, pendiente (todavía no empezó),
 // extra (vino un día que no le tocaba), sin_turno. Los días van en hora local.
 const HORARIO_MIN = 60_000, HORARIO_HORA = 3600_000;
+const REPETIDA = 3 * HORARIO_MIN;   // un lector que toma dos veces a la misma persona: no es una salida
 const nextDay = t => { const d = new Date(t); d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const atMinute = (day, minutes) => { const d = new Date(day); d.setHours(0, minutes, 0, 0); return d.getTime(); };
 const dateKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -729,26 +744,33 @@ function conCorrecciones(passes, fixes) {
   return [...passes.filter(p => !skip.has(p.id)), ...fixes.filter(f => f.op === 'add')].sort((a, b) => a.ts - b.ts);
 }
 
-/** fixes: Map id persona → [ts de sus correcciones] (el día queda señalado: fixed) · holidays: Map id de empresa → Set de días 'AAAA-MM-DD' · people: [{ id, company_id, schedule_id, since (desde cuándo cuenta: el alta o su primera pasada, lo que sea antes), … }] · schedules: Map id → { name, days: [0..6], start_min, end_min, tolerance } · passes: Map id persona → [ts ordenados]. */
-function attendanceReport({ people, schedules, passes, from, to, now = Date.now(), holidays = new Map(), fixes = new Map() }) {
+/** fixes: Map id persona → [ts de sus correcciones] (el día queda señalado: fixed) · holidays: Map id de empresa → Set de días 'AAAA-MM-DD' · people: [{ id, company_id, schedule_id, since (desde cuándo cuenta: el alta o su primera pasada, lo que sea antes), until (hasta cuándo, si ya no está), … }] · schedules: Map id → { name, days: [0..6], start_min, end_min, tolerance, rest_min (descanso que no cuenta como trabajado) } · passes: Map id persona → [ts ordenados]. */
+function attendanceReport({ people, schedules, passes, from, to, now = Date.now(), holidays = new Map(), fixes = new Map(), leaves = new Map() }) {
   const MIN = HORARIO_MIN, HOUR = HORARIO_HORA;
   const days = []; for (let d = new Date(from).setHours(0, 0, 0, 0); d < to; d = nextDay(d)) days.push(d);
   const rows = [], totals = [];
   for (const p of people) {
     const sch = schedules.get(p.schedule_id), mine = passes.get(p.id), used = new Set(), out = [], fx = fixes.get(p.id) ?? [], fu = new Set();
-    const since = p.since ?? -Infinity, free = holidays.get(p.company_id);
+    const since = p.since ?? -Infinity, until = p.until ?? Infinity, rest = (sch?.rest_min ?? 0) * MIN, free = holidays.get(p.company_id), away = leaves.get(p.id) ?? [];
+    // las horas de un día, sin el descanso; si estuvo menos de lo que dura media jornada, no se le descuenta
+    const worked = (entry, exit, shift) => exit ? Math.round((exit - entry - (exit - entry > shift / 2 ? rest : 0)) / MIN) : 0;
     // primero los días con turno: la ventana va de 4 horas antes de la entrada a 6 después de la salida
+    let first = 0;   // las pasadas vienen en orden: las de antes de este día ya no se miran
     if (sch) for (const day of days) {
       if (!sch.days.includes(new Date(day).getDay()) || free?.has(dateKey(day))) continue; // un feriado no se espera a nadie: si viene, es fuera de turno
       const start = atMinute(day, sch.start_min), end = sch.end_min > sch.start_min ? atMinute(day, sch.end_min) : atMinute(nextDay(day), sch.end_min), tol = sch.tolerance * MIN;
-      const got = mine.filter((t, i) => !used.has(i) && t >= start - 4 * HOUR && t <= end + 6 * HOUR && used.add(i));
-      // un turno que empezó antes de que la persona estuviera cargada, y sin pasadas, no es una falta
-      if (!got.length && start < since) continue;
+      const got = [];
+      while (first < mine.length && mine[first] < start - 4 * HOUR) first++;
+      for (let i = first; i < mine.length && mine[i] <= end + 6 * HOUR; i++) if (!used.has(i)) { used.add(i); got.push(mine[i]); }
+      // un turno de antes de que la persona estuviera cargada o de después de que se fue, y sin pasadas, no es una falta
+      if (!got.length && (start < since || start > until)) continue;
       const fixed = fx.filter((t, i) => !fu.has(i) && t >= start - 4 * HOUR && t <= end + 6 * HOUR && fu.add(i)).length > 0;
-      const entry = got[0] ?? null, exit = got.length > 1 && got.at(-1) - entry > MIN ? got.at(-1) : null;
+      const entry = got[0] ?? null, exit = got.length > 1 && got.at(-1) - entry > REPETIDA ? got.at(-1) : null;
       const late = entry && entry - start > tol ? Math.round((entry - start) / MIN) : 0, early = exit && end - exit > tol ? Math.round((end - exit) / MIN) : 0;
-      const state = !entry ? (now < start + tol ? 'pendiente' : 'ausente') : !exit ? (now < end + 6 * HOUR ? 'en_curso' : 'sin_salida') : late ? 'tarde' : early ? 'salio_antes' : 'ok';
-      out.push({ date: dateKey(day), start, end, entry, exit, minutes: exit ? Math.round((exit - entry) / MIN) : 0, late, early, state, fixed });
+      const off = !entry && away.find(l => l.from_day <= dateKey(day) && l.to_day >= dateKey(day)); // de licencia no falta; si igual vino, cuenta como un día más
+      const minutes = worked(entry, exit, end - start), more = minutes - Math.round((end - start - rest) / MIN), over = more * MIN > tol ? more : 0;
+      const state = off ? 'licencia' : !entry ? (now < start + tol ? 'pendiente' : 'ausente') : !exit ? (now < end + 6 * HOUR ? 'en_curso' : 'sin_salida') : late ? 'tarde' : early ? 'salio_antes' : 'ok';
+      out.push({ date: dateKey(day), start, end, entry, exit, minutes, late, early, over, state, fixed, ...(off && { leave: off.kind }) });
     }
     // después, lo que sobra: días sin turno (o sin turno asignado) en los que igual pasó
     const loose = new Map();
@@ -756,24 +778,36 @@ function attendanceReport({ people, schedules, passes, from, to, now = Date.now(
     const loosely = new Set(fx.filter((t, i) => !fu.has(i) && t >= from && t < to).map(dateKey));
     for (const k of loosely) if (!loose.has(k)) loose.set(k, []);   // todas sus marcas quedaron sin contar: el día se sigue viendo, para poder deshacerlo
     for (const [date, list] of loose) {
-      const entry = list[0] ?? null, exit = list.length > 1 && list.at(-1) - entry > MIN ? list.at(-1) : null;
-      out.push({ date, start: null, end: null, entry, exit, minutes: exit ? Math.round((exit - entry) / MIN) : 0, late: 0, early: 0, state: sch ? 'extra' : 'sin_turno', fixed: loosely.has(date) });
+      const entry = list[0] ?? null, exit = list.length > 1 && list.at(-1) - entry > REPETIDA ? list.at(-1) : null;
+      const minutes = worked(entry, exit, 8 * HOUR); // un día que no le tocaba es todo de más
+      out.push({ date, start: null, end: null, entry, exit, minutes, late: 0, early: 0, over: sch ? minutes : 0, state: sch ? 'extra' : 'sin_turno', fixed: loosely.has(date) });
     }
     out.sort((x, y) => x.date.localeCompare(y.date));
     for (const r of out) rows.push({ person_id: p.id, ...r });
     totals.push({ id: p.id, ref: p.ref, name: p.name, document: p.document, company: p.company, site_id: p.site_id, schedule_id: p.schedule_id, schedule: sch?.name ?? '',
-      days: out.filter(r => r.entry).length, minutes: out.reduce((n, r) => n + r.minutes, 0), late: out.filter(r => r.late).length,
+      days: out.filter(r => r.entry).length, minutes: out.reduce((n, r) => n + r.minutes, 0), late: out.filter(r => r.late).length, over: out.reduce((n, r) => n + r.over, 0), leave: out.filter(r => r.state === 'licencia').length,
       early: out.filter(r => r.early).length, absent: out.filter(r => r.state === 'ausente').length, inside: out.some(r => r.state === 'en_curso') });
   }
   return { from, to, people: totals, days: rows };
 }
 
+/** El día en una mirada, para quien maneja el personal: de los que hoy tienen turno, quién llegó, quién tarde y quién falta. */
+function resumenDelDia({ people, days }) {
+  const name = new Map(people.map(p => [p.id, p.name])), due = days.filter(d => d.start && !['pendiente', 'licencia'].includes(d.state)), by = (a, b) => a.name.localeCompare(b.name, 'es');
+  return { due: due.length, came: due.filter(d => d.entry).length, waiting: days.filter(d => d.state === 'pendiente').length, away: days.filter(d => d.state === 'licencia').length,
+    late: due.filter(d => d.late).map(d => ({ id: d.person_id, name: name.get(d.person_id), minutes: d.late })).sort(by),
+    missing: due.filter(d => !d.entry).map(d => ({ id: d.person_id, name: name.get(d.person_id) })).sort(by) };
+}
+
 /** Quién está adentro: recorre en orden las pasadas por las puertas que marcan horario. Por una de entrada queda adentro,
- *  por una de salida afuera; si la puerta sirve para las dos cosas, cada pasada da vuelta el estado.
+ *  por una de salida afuera; si la puerta sirve para las dos cosas, cada pasada da vuelta el estado (menos la que se repite enseguida).
  *  passes: [{ person_id, ts, site_id, door_name, dir }] ordenadas por hora → Map persona → { site_id, since, door } */
 function quienEstaAdentro(passes) {
-  const at = new Map();
+  const at = new Map(), last = new Map();
   for (const r of passes) {
+    const prev = last.get(r.person_id);
+    last.set(r.person_id, r);
+    if (prev && r.dir !== 'in' && r.dir !== 'out' && prev.door_name === r.door_name && prev.site_id === r.site_id && r.ts - prev.ts < REPETIDA) continue;
     const was = at.get(r.person_id), here = was?.site_id === r.site_id;
     if (r.dir === 'in' || (r.dir !== 'out' && !here)) at.set(r.person_id, { site_id: r.site_id, since: here ? was.since : r.ts, door: r.door_name });
     else at.delete(r.person_id);
@@ -786,32 +820,36 @@ function quienEstaAdentro(passes) {
 const KIND = {
   access_granted: 'Acceso', access_denied: 'Rechazo', remote_open: 'Apertura remota', exit_button: 'Botón de salida',
   door_opened: 'Puerta abierta', door_closed: 'Puerta cerrada', door_forced: 'Puerta forzada', door_held: 'Puerta retenida',
-  duress: 'Aviso de coacción', tamper: 'Equipo manipulado', alarm: 'Alarma', emergency: 'Emergencia', other: 'Otro',
+  duress: 'Aviso de coacción', tamper: 'Equipo manipulado', alarm: 'Alarma', fire: 'Alarma de incendio', emergency: 'Emergencia', other: 'Otro',
 };
 /** Cómo pasó cada persona (va en la pantalla y en la planilla de eventos). */
 const METHOD = { card: 'tarjeta', face: 'rostro', fingerprint: 'huella', pin: 'clave', qr: 'código QR', remote: 'remoto', button: 'botón', mixed: 'doble factor' };
 const ESTADO = {
-  ok: 'Bien', tarde: 'Llegó tarde', salio_antes: 'Salió antes', ausente: 'Faltó', en_curso: 'Adentro', sin_salida: 'Sin marca de salida',
+  ok: 'Bien', tarde: 'Llegó tarde', salio_antes: 'Salió antes', ausente: 'Faltó', licencia: 'De licencia', en_curso: 'Adentro', sin_salida: 'Sin marca de salida',
   pendiente: 'Todavía no empezó', extra: 'Fuera de turno', sin_turno: 'Sin turno',
 };
-const celda = v => `"${String(v ?? '').replaceAll('"', '""')}"`;
-const hora = t => t ? new Date(t).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+const LICENCIAS = { vacaciones: 'Licencia anual', medica: 'Certificación médica', otra: 'Otro permiso' };
+/** Un nombre que empieza como una fórmula se guarda como texto: que abrir la planilla nunca ejecute nada. */
+const celda = v => `"${String(v ?? '').replace(/^(?=[=+@\t\r]|-\D)/, "'").replaceAll('"', '""')}"`;
+// armados una sola vez: con miles de filas, pedirlos en cada una tarda veinte veces más
+const HORA_CORTA = new Intl.DateTimeFormat('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), HORA_LARGA = new Intl.DateTimeFormat('es-UY', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }), FECHA = new Intl.DateTimeFormat('es-UY');
+const hora = t => t ? HORA_CORTA.format(t) : '';
 /** Una planilla para Excel o Numbers: separada por punto y coma y con la marca que les hace leer bien los tildes. */
 const filas = lista => lista.map(f => f.map(celda).join(';') + '\r\n').join('');
 const planilla = (titulos, lista) => '\ufeff' + titulos.join(';') + '\r\n' + filas(lista);
 const PLANILLA_EVENTOS = ['Fecha', 'Hora', 'Tipo', 'Persona', 'Tarjeta', 'Método', 'Puerta', 'Lugar', 'Detalle', 'Operador'];
 const filaEvento = e => {
   const d = new Date(e.ts);
-  return [d.toLocaleDateString('es-UY'), d.toLocaleTimeString('es-UY', { hour12: false }), KIND[e.kind] ?? e.kind, e.person_name, e.card, METHOD[e.method] ?? e.method, e.door_name, e.site_name, e.detail, e.actor];
+  return [FECHA.format(d), HORA_LARGA.format(d), KIND[e.kind] ?? e.kind, e.person_name, e.card, METHOD[e.method] ?? e.method, e.door_name, e.site_name, e.detail, e.actor];
 };
-const PLANILLA_HORARIO = ['Fecha', 'Legajo', 'Persona', 'Documento', 'Turno', 'Entrada esperada', 'Salida esperada', 'Entrada', 'Salida', 'Horas', 'Llegó tarde (min)', 'Salió antes (min)', 'Estado', 'Corregido a mano'];
+const PLANILLA_HORARIO = ['Fecha', 'Legajo', 'Persona', 'Documento', 'Turno', 'Entrada esperada', 'Salida esperada', 'Entrada', 'Salida', 'Horas', 'Llegó tarde (min)', 'Salió antes (min)', 'Estado', 'Corregido a mano', 'Horas de más'];
 /** report: lo que devuelve attendanceReport (horario.js). */
 const filasHorario = ({ days, people }) => {
   const porId = new Map(people.map(p => [p.id, p]));
   return days.map(d => {
     const p = porId.get(d.person_id);
     return [d.date.split('-').reverse().join('/'), p.ref, p.name, p.document, p.schedule, hora(d.start), hora(d.end), hora(d.entry), hora(d.exit),
-      (d.minutes / 60).toFixed(2).replace('.', ','), d.late || '', d.early || '', ESTADO[d.state] ?? d.state, d.fixed ? 'Sí' : ''];
+      (d.minutes / 60).toFixed(2).replace('.', ','), d.late || '', d.early || '', d.leave ? LICENCIAS[d.leave] ?? ESTADO.licencia : ESTADO[d.state] ?? d.state, d.fixed ? 'Sí' : '', d.over ? (d.over / 60).toFixed(2).replace('.', ',') : ''];
   });
 };
 /** La lista para una evacuación: quién está adentro, dónde y desde cuándo. sitios: Map id de lugar → nombre. */
@@ -827,13 +865,13 @@ const MARCAS_OPC = { id: ['ref', 'document'], sep: [';', ',', 'tab', 'fijo'], fe
 /** Lo que llega de afuera (la pantalla o la dirección) queda dentro de las opciones conocidas. */
 const marcasFmt = f => Object.fromEntries(Object.entries(MARCAS_FMT).map(([k, v]) => [k, k === 'titulos' ? (f?.[k] ?? v) !== false && f?.[k] !== '0' : MARCAS_OPC[k].includes(f?.[k]) ? f[k] : v]));
 /** passes: [{ person_id, ref, document, ts, door_name, dir }] ordenadas por hora. La puerta dice si es entrada o salida; si sirve para
- *  las dos, cada pasada da vuelta lo anterior (con 16 horas sin pasar, vuelve a ser entrada), así un turno de noche queda bien. */
+ *  las dos, cada pasada da vuelta lo anterior, menos la que se repite enseguida (con 16 horas sin pasar, vuelve a ser entrada), así un turno de noche queda bien. */
 function marcasDe(passes) {
   const last = new Map();
   return passes.map(p => {
     const prev = last.get(p.person_id);
-    const tipo = p.dir === 'in' ? 'E' : p.dir === 'out' ? 'S' : prev && p.ts - prev.ts < 16 * HORARIO_HORA && prev.tipo === 'E' ? 'S' : 'E';
-    last.set(p.person_id, { ts: p.ts, tipo });
+    const tipo = p.dir === 'in' ? 'E' : p.dir === 'out' ? 'S' : prev && p.ts - prev.ts < REPETIDA && prev.door === p.door_name ? prev.tipo : prev && p.ts - prev.ts < 16 * HORARIO_HORA && prev.tipo === 'E' ? 'S' : 'E';
+    last.set(p.person_id, { ts: p.ts, tipo, door: p.door_name });
     return { ...p, tipo };
   });
 }
@@ -910,7 +948,7 @@ const toLocalInput = ms => { if (!ms) return ''; const d = new Date(ms - new Dat
 const fromLocalInput = text => text ? new Date(text).getTime() : null;
 
 const ROLE = { admin: 'Administrador', hr: 'Recursos humanos', operator: 'Operador', viewer: 'Solo lectura' };
-const ALERT_KINDS = ['door_forced', 'door_held', 'duress', 'tamper', 'alarm'];
+const ALERT_KINDS = ['fire', 'door_forced', 'door_held', 'duress', 'tamper', 'alarm'];
 /** Los tipos de persona, en el orden de las columnas del tablero (los nombres salen de TIPOS, el mismo archivo que el servidor). */
 const KINDS = ['staff', 'temp', 'contractor', 'supplier_monthly', 'supplier_casual', 'visit'];
 const CLOCKED = ['staff', 'temp', 'contractor'];
@@ -1049,14 +1087,9 @@ function liveApi(base = '') {
 // Sirve para mostrar Kliva sin instalar nada. Los datos son inventados y se pierden al recargar.
 function demoApi() {
   const H = 3600_000;
-  const BRANDS = [
-    { brand: 'zkteco', label: 'ZKTeco controladoras', protocol: 'C3 / inBio (TCP 4370)', defaultPort: 4370, defaultUser: '', doors: 4, model: 'inBio460', capabilities: { remoteOpen: true, liveEvents: true, doorState: true, people: false, cards: false, faces: false, pins: false, history: false, readPeople: false, hold: true, lock: false } },
-    { brand: 'zkteco-reloj', label: 'ZKTeco relojes', protocol: 'K40, MB160, SpeedFace y más (TCP 4370)', defaultPort: 4370, defaultUser: '', doors: 1, model: 'MB160', capabilities: { remoteOpen: true, liveEvents: true, doorState: false, people: true, cards: true, faces: false, pins: true, history: true, readPeople: true, hold: false, lock: false } },
-    { brand: 'hikvision', label: 'Hikvision', protocol: 'ISAPI', defaultPort: 80, defaultUser: 'admin', doors: 1, model: 'DS-K1T671TM-3XF', capabilities: { remoteOpen: true, liveEvents: true, doorState: true, people: true, cards: true, faces: true, pins: true, history: true, readPeople: true, hold: true, lock: true } },
-    { brand: 'dahua', label: 'Dahua', protocol: 'HTTP API (CGI)', defaultPort: 80, defaultUser: 'admin', doors: 2, model: 'ASC2202C-S', capabilities: { remoteOpen: true, liveEvents: true, doorState: true, people: true, cards: true, faces: true, pins: true, history: true, readPeople: true, hold: true, lock: true } },
-    { brand: 'intelbras', label: 'Intelbras', protocol: 'API Bio-T (CGI)', defaultPort: 80, defaultUser: 'admin', doors: 1, model: 'SS 3532 MF W', capabilities: { remoteOpen: true, liveEvents: true, doorState: true, people: true, cards: true, faces: true, pins: true, history: true, readPeople: true, hold: true, lock: true } },
-    { brand: 'controlid', label: 'Control iD', protocol: 'API HTTP (iDFace, iDFlex, iDAccess)', defaultPort: 80, defaultUser: 'admin', doors: 1, model: 'iDFace', capabilities: { remoteOpen: true, liveEvents: true, doorState: false, people: true, cards: true, faces: true, pins: true, history: true, readPeople: true, hold: false, lock: false } },
-  ];
+  const SAMPLE = { zkteco: [4, 'inBio460'], 'zkteco-acc': [4, 'inBio460 Pro'], dahua: [2, 'ASC2202C-S'], intelbras: [1, 'SS 3532 MF W'], hikvision: [1, 'DS-K1T671TM-3XF'], controlid: [1, 'iDFace'], suprema: [3, 'BioStar 2'],
+    'zkteco-reloj': [1, 'MB160'], 'zkteco-push': [1, 'SpeedFace V5L'], archivo: [1, 'Reloj por archivo'], 'incendio-contactos': [0, 'Módulo de contactos'], 'incendio-ip': [0, 'Comunicador IP'], 'intelbras-cie': [0, 'Intelbras CIE'] };
+  const BRANDS = [{"brand":"hikvision","label":"Hikvision","protocol":"ISAPI","defaultPort":80,"defaultUser":"admin","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":true,"people":true,"cards":true,"faces":true,"pins":true,"history":true,"readPeople":true,"hold":true,"lock":true},"connection":"pull","address":null,"login":true,"https":true,"fireInput":true,"group":"Accesos y faciales"},{"brand":"dahua","label":"Dahua","protocol":"HTTP API (CGI)","defaultPort":80,"defaultUser":"admin","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":true,"people":true,"cards":true,"faces":true,"pins":true,"history":true,"readPeople":true,"hold":true,"lock":true},"connection":"pull","address":null,"login":true,"https":true,"fireInput":true,"group":"Accesos y faciales"},{"brand":"intelbras","label":"Intelbras","protocol":"API Bio-T (CGI)","defaultPort":80,"defaultUser":"admin","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":true,"people":true,"cards":true,"faces":true,"pins":true,"history":true,"readPeople":true,"hold":true,"lock":true},"connection":"pull","address":null,"login":true,"https":true,"fireInput":true,"group":"Accesos y faciales"},{"brand":"controlid","label":"Control iD","protocol":"API HTTP (iDFace, iDFlex, iDAccess)","defaultPort":80,"defaultUser":"admin","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":false,"people":true,"cards":true,"faces":true,"pins":true,"history":true,"readPeople":true,"hold":false,"lock":false},"connection":"pull","address":null,"login":true,"https":true,"fireInput":false,"group":"Accesos y faciales"},{"brand":"zkteco","label":"ZKTeco controladoras","protocol":"C3 / inBio (TCP 4370)","defaultPort":4370,"defaultUser":"","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":true,"people":true,"cards":true,"faces":false,"pins":true,"history":true,"readPeople":true,"hold":true,"lock":false},"connection":"pull","address":null,"login":"key","https":false,"fireInput":false,"group":"Accesos y faciales"},{"brand":"zkteco-acc","label":"ZKTeco por internet","protocol":"inBio Pro, C3 Pro y terminales que llaman a Kliva","defaultPort":8088,"defaultUser":"","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":true,"people":true,"cards":true,"faces":true,"pins":true,"history":true,"readPeople":true,"hold":true,"lock":false},"connection":"push","address":{"label":"Número de serie","placeholder":"CJDE193560012","inputmode":"text","hint":"En el equipo: Comunicación → Servidor en la nube (ADMS). Dirección: la de Kliva; puerto: el de Kliva. Acá va el número de serie del equipo (Sistema → Información)."},"login":false,"https":false,"fireInput":false,"group":"Accesos y faciales"},{"brand":"suprema","label":"Suprema","protocol":"Servidor BioStar 2 (API local)","defaultPort":443,"defaultUser":"admin","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":true,"people":true,"cards":true,"faces":false,"pins":true,"history":true,"readPeople":true,"hold":true,"lock":true},"connection":"pull","address":{"label":"Dirección del servidor BioStar 2","placeholder":"192.168.1.10","inputmode":"text","port":true,"hint":"Kliva se conecta al servidor BioStar 2 (no a cada equipo) con un usuario administrador de BioStar. Las puertas son las de BioStar 2."},"login":true,"https":true,"fireInput":false,"group":"Accesos y faciales"},{"brand":"zkteco-reloj","label":"ZKTeco relojes","protocol":"K40, MB160, SpeedFace y más (TCP 4370)","defaultPort":4370,"defaultUser":"","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":false,"people":true,"cards":true,"faces":false,"pins":true,"history":true,"readPeople":true,"hold":false,"lock":false},"connection":"pull","address":null,"login":"key","https":false,"fireInput":false,"group":"Relojes de personal"},{"brand":"zkteco-push","label":"ZKTeco relojes por internet","protocol":"El reloj llama a Kliva (ADMS), desde cualquier lugar","defaultPort":8088,"defaultUser":"","capabilities":{"remoteOpen":true,"liveEvents":true,"doorState":false,"people":true,"cards":true,"faces":true,"pins":true,"history":true,"readPeople":true,"hold":false,"lock":false},"connection":"push","address":{"label":"Número de serie","placeholder":"CJDE193560012","inputmode":"text","hint":"En el equipo: Comunicación → Servidor en la nube (ADMS). Dirección: la de Kliva; puerto: el de Kliva. Acá va el número de serie del equipo (Sistema → Información)."},"login":false,"https":false,"fireInput":false,"group":"Relojes de personal"},{"brand":"archivo","label":"Reloj por archivo","protocol":"Cualquier marca: pendrive, planilla o AFD de Brasil","defaultPort":1,"defaultUser":"","capabilities":{"remoteOpen":false,"liveEvents":false,"doorState":false,"people":false,"cards":false,"faces":false,"pins":false,"history":false,"readPeople":false,"hold":false,"lock":false},"connection":"file","address":{"label":"Referencia","placeholder":"archivo","inputmode":"text","fixed":"archivo","hint":"No hace falta red. Después de guardarlo, en este equipo tocá «Cargar marcas desde un archivo»."},"login":false,"https":false,"fireInput":false,"group":"Relojes de personal"},{"brand":"incendio-contactos","label":"Central de incendio","protocol":"Cualquier marca, por sus contactos (módulo Modbus TCP)","defaultPort":502,"defaultUser":"","capabilities":{"remoteOpen":false,"liveEvents":true,"doorState":false,"people":false,"cards":false,"faces":false,"pins":false,"history":false,"readPeople":false,"hold":false,"lock":false,"fire":true},"connection":"pull","address":{"label":"Dirección IP del módulo","placeholder":"192.168.1.60","inputmode":"decimal","port":true,"hint":"Sirve para cualquier central: sus relés de alarma y de avería se cablean a dos entradas de un módulo Modbus TCP, y Kliva lee el módulo. Lo instala y lo prueba quien mantiene la central."},"login":false,"https":false,"fireInput":true,"group":"Centrales de incendio"},{"brand":"incendio-ip","label":"Central de incendio","protocol":"Con comunicador IP (Contact ID o SIA, DC-09)","defaultPort":12000,"defaultUser":"","capabilities":{"remoteOpen":false,"liveEvents":true,"doorState":false,"people":false,"cards":false,"faces":false,"pins":false,"history":false,"readPeople":false,"hold":false,"lock":false,"fire":true},"connection":"push","address":{"label":"Número de abonado","placeholder":"1234","inputmode":"text","port":true,"hint":"La central (o su comunicador) se programa para llamar a esta computadora: su IP, este puerto, protocolo SIA DC-09 por TCP y este número de abonado. Si usa cifrado, la clave AES va en Contraseña."},"login":"key","https":false,"fireInput":true,"group":"Centrales de incendio"},{"brand":"intelbras-cie","label":"Intelbras CIE","protocol":"Central de incendio CIE 1125, 1250 y 2500","defaultPort":502,"defaultUser":"","capabilities":{"remoteOpen":false,"liveEvents":true,"doorState":false,"people":false,"cards":false,"faces":false,"pins":false,"history":false,"readPeople":false,"hold":false,"lock":false,"fire":true},"connection":"pull","address":{"label":"Dirección IP de la central","placeholder":"192.168.1.60","inputmode":"decimal","port":true,"hint":"La central (o su módulo GW 521) tiene que tener Modbus activado. Kliva solo lee: no le da órdenes."},"login":false,"https":false,"fireInput":true,"group":"Centrales de incendio"}].map(b => ({ ...b, doors: SAMPLE[b.brand][0], model: SAMPLE[b.brand][1] })); // las mismas del servidor: las pone scripts/build-web.js
   const brandOf = brand => BRANDS.find(b => b.brand === brand);
   const me = { id: 'u1', name: 'Christian', email: 'christian@demo.uy', role: 'admin', mfa: false, company_id: null, areas: '' };
   const listeners = new Set();
@@ -1089,13 +1122,14 @@ function demoApi() {
     ],
     schedules: [
       { id: 'sch1', company_id: 'c1', name: 'Planta, mañana', days: [1, 2, 3, 4, 5], start_min: 360, end_min: 840, tolerance: 10 },
-      { id: 'sch2', company_id: 'c1', name: 'Administración', days: [1, 2, 3, 4, 5], start_min: 540, end_min: 1080, tolerance: 10 },
+      { id: 'sch2', company_id: 'c1', name: 'Administración', days: [1, 2, 3, 4, 5], start_min: 540, end_min: 1080, tolerance: 10, rest_min: 60 },
       { id: 'sch3', company_id: 'c1', name: 'Logística, tarde', days: [1, 2, 3, 4, 5, 6], start_min: 840, end_min: 1320, tolerance: 10 },
       ...(cine ? [] : [
         { id: 'sch4', company_id: 'c2', name: 'Faena, mañana', days: [1, 2, 3, 4, 5, 6], start_min: 300, end_min: 780, tolerance: 5 },
         { id: 'sch5', company_id: 'c2', name: 'Frío, noche', days: [0, 1, 2, 3, 4], start_min: 1320, end_min: 360, tolerance: 10 }]),
     ],
     devices: [], doors: [], levels: [], people: [], events: [], sync: new Map(), keys: [], webhooks: [], holidays: [], fixes: [], adopted: new Set(),
+    leaves: [],
     security: { require_2fa: false, idle_hours: 168, backups: true },
     backups: [0, 1, 2].map(n => ({ name: `kliva-demo-${n + 1}.db`, at: now() - (n * 24 + 5) * H, size: 4_300_000 - n * 21_000 })),
     users: [
@@ -1121,6 +1155,7 @@ function demoApi() {
     return d;
   };
   addDevice('s1', 'zkteco', 'Controladora de portería', '10.20.1.21', 'inBio460', 'AC Ver 5.0.9', ['Portería peatonal', 'Molinete de entrada', 'Molinete de salida', 'Depósito de repuestos']);
+  if (!cine) addDevice('s1', 'incendio-contactos', 'Central de incendio', '10.20.1.60', 'Módulo de contactos', '', []);
   addDevice('s1', 'hikvision', 'Facial de vestuarios', '10.20.1.35', 'DS-K1T671TM-3XF', 'V3.3.5 build 230511', ['Vestuarios']);
   addDevice('s2', 'dahua', 'Controladora de portones', '10.30.0.12', 'ASC2204C-S', '1.000.0000000.5.R', ['Portón 1', 'Portón 2', 'Sala de racks', 'Oficina de tráfico']);
   addDevice('s2', 'intelbras', 'Facial de administración', '10.30.0.18', 'SS 3532 MF W', 'V3.002.00IB000', ['Administración']);
@@ -1497,9 +1532,20 @@ function demoApi() {
 
   on('GET', '/api/devices', () => db.devices.filter(d => scope().sites.has(d.site_id)).map(d => {
     const rows = [...db.sync.values()].filter(r => r.device_id === d.id), b = brandOf(d.brand);
-    return { ...d, site_name: site(d.site_id).name, doors: db.doors.filter(p => p.device_id === d.id).length, brand_label: b.label, protocol: b.protocol,
+    return { card_format: '', ...d, options: d.options ?? { fireOpen: Boolean(b.capabilities.fire) }, connection: b.connection, site_name: site(d.site_id).name, doors: db.doors.filter(p => p.device_id === d.id).length, brand_label: b.label, protocol: b.protocol,
       capabilities: b.capabilities, sync_pending: rows.filter(r => r.status === 'pending').length, sync_errors: rows.filter(r => r.status === 'error').length };
   }));
+  on('GET', '/api/today', () => resumenDelDia(attendance(new URLSearchParams({ from: new Date(now()).setHours(0, 0, 0, 0) }))));
+  on('GET', '/api/devices/calling', () => [{ serial: 'CJDE193560012', ip: '10.20.1.48', model: 'SpeedFace V5L', known: false }]);
+  on('POST', '/api/devices/diagnose', ({ body }) => {
+    const b = brandOf(body.brand ?? device(body.id)?.brand), d = device(body.id), q = { marca: b.label, conexion: b.protocol, modelo: b.model, firmware: 'demostración', puerto: body.port, segura: false };
+    if (d?.status === 'offline') return { ok: false, equipo: q, steps: [{ ok: false, what: 'El equipo está en la red', detail: 'no contesta' }], tips: ['En esa dirección no contesta nadie. Revisá que el equipo esté prendido, el cable de red, y que la computadora de Kliva y el equipo estén en la misma red. La IP se ve en el menú del equipo.'] };
+    return { ok: true, tips: [], equipo: q, steps: [...(b.connection === 'pull' ? [{ ok: true, what: 'El equipo está en la red', detail: 'contesta en 4 ms' }, { ok: true, what: `Puerto ${body.port}`, detail: 'abierto' }] : []), { ok: true, what: 'Kliva lo entiende', detail: `${b.model}, 38 ms` },
+      ...(b.doors ? [{ ok: true, what: 'Puertas', detail: String(b.doors) }] : []), ...(b.capabilities.readPeople ? [{ ok: true, what: 'Personas cargadas', detail: '42' }] : [])] };
+  });
+  on('POST', '/api/devices/:id/marcas', () => { throw fail(400, 'En la demostración no se cargan archivos. En tu Kliva, acá entran las marcas del pendrive del reloj.'); });
+  on('GET', '/api/backups/outside', () => db.outside ?? { dir: '', at: null, error: '' });
+  on('POST', '/api/backups/outside', ({ body }) => db.outside = { dir: String(body.dir ?? '').trim(), at: now(), error: '' });
   on('POST', '/api/devices/test', ({ body }) => {
     const b = brandOf(body.brand ?? device(body.id)?.brand);
     if (!String(body.host ?? device(body.id)?.host ?? '').trim()) throw fail(422, 'Falta la dirección del equipo');
@@ -1510,7 +1556,7 @@ function demoApi() {
     if (!String(body.name ?? '').trim()) throw fail(400, 'Falta el nombre del equipo');
     if (!site(body.site_id)) throw fail(400, 'Elegí el lugar donde está el equipo');
     const d = addDevice(body.site_id, body.brand, body.name.trim(), body.host, b.model, 'demostración', Array.from({ length: b.doors }, (_, i) => `Puerta ${i + 1}`));
-    d.port = Number(body.port) || b.defaultPort;
+    Object.assign(d, { port: Number(body.port) || b.defaultPort, options: body.options, secure: Number(Boolean(body.secure)) });
     log('Alta de equipo', `${d.name}, ${d.host}`);
     return { id: d.id };
   });
@@ -1643,10 +1689,10 @@ function demoApi() {
   });
 
   on('GET', '/api/events', ({ query }) => {
-    const group = query.get('group'), before = Number(query.get('before')), from = Number(query.get('from')), door = query.get('door'), person = query.get('person');
+    const group = query.get('group'), before = Number(query.get('before')), beforeId = query.get('beforeId'), from = Number(query.get('from')), door = query.get('door'), person = query.get('person');
     const kinds = { access: ['access_granted', 'access_denied'], denied: ['access_denied'], alerts: ALERT_KINDS }[group];
     const sc = scope();
-    return db.events.filter(e => sc.sites.has(e.site_id) && (!before || e.ts < before) && (!from || e.ts >= from) && (!door || e.door_id === door) && (!person || e.person_id === person) && (!kinds || kinds.includes(e.kind)))
+    return db.events.filter(e => sc.sites.has(e.site_id) && (!before || e.ts < before || (beforeId && e.ts === before && e.id < beforeId)) && (!from || e.ts >= from) && (!door || e.door_id === door) && (!person || e.person_id === person) && (!kinds || kinds.includes(e.kind)))
       .slice(0, Number(query.get('limit')) || 60);
   });
   on('GET', '/api/audit', () => db.audit);
@@ -1680,7 +1726,7 @@ function demoApi() {
     if (!days.length) throw fail(400, 'Elegí al menos un día');
     const start_min = toMin(body.start), end_min = toMin(body.end);
     if (start_min === end_min) throw fail(400, 'La entrada y la salida no pueden ser a la misma hora');
-    return Object.assign(x, { name, days, start_min, end_min, tolerance: Math.min(Math.max(Number(body.tolerance) || 0, 0), 120) });
+    return Object.assign(x, { name, days, start_min, end_min, tolerance: Math.min(Math.max(Number(body.tolerance) || 0, 0), 120), rest_min: Number(body.rest_min) || 0 });
   };
   on('POST', '/api/schedules', ({ body }) => { const x = saveSchedule({ id: newId('sch'), company_id: companyFor(body.company_id) }, body); db.schedules.push(x); log('Alta de turno', x.name); return { id: x.id }; });
   on('PATCH', '/api/schedules/:id', ({ params, body }) => { saveSchedule(db.schedules.find(x => x.id === params.id), body); return { id: params.id }; });
@@ -1703,8 +1749,14 @@ function demoApi() {
     for (const p of people) p.since = Math.min(p.created_at ?? Infinity, first.get(p.id) ?? Infinity);
     const holidays = new Map();
     for (const h of db.holidays) (holidays.get(h.company_id) ?? holidays.set(h.company_id, new Set()).get(h.company_id)).add(h.day);
-    return attendanceReport({ people, schedules: new Map(db.schedules.map(x => [x.id, x])), passes, from, to, now: now(), holidays, fixes });
+    return attendanceReport({ people, schedules: new Map(db.schedules.map(x => [x.id, x])), passes, from, to, now: now(), holidays, fixes, leaves: Map.groupBy ? Map.groupBy(db.leaves, l => l.person_id) : new Map() });
   }
+  on('GET', '/api/people/:id/leaves', ({ params }) => db.leaves.filter(l => l.person_id === params.id));
+  on('POST', '/api/people/:id/leaves', ({ params, body }) => {
+    if (!body.from || (body.to || body.from) < body.from) throw fail(400, 'La licencia termina antes de empezar');
+    db.leaves.unshift({ id: newId('li'), person_id: params.id, from_day: body.from, to_day: body.to || body.from, kind: body.kind, note: body.note ?? '', by_name: me.name });
+  });
+  on('DELETE', '/api/leaves/:id', ({ params }) => { db.leaves = db.leaves.filter(l => l.id !== params.id); });
   // las marcas de una persona y sus correcciones, con las mismas reglas del servidor (store.js)
   const manual = 'Corrección a mano', note = f => f ? { fix: f.id, reason: f.reason, by: f.by, at: f.at } : {};
   const personMarks = (id, from, to) => {
@@ -2177,7 +2229,7 @@ async function load(...keys) {
   const paths = {
     overview: '/api/overview', sites: '/api/sites', devices: '/api/devices', doors: '/api/doors', levels: '/api/levels', notices: '/api/alerts',
     people: `/api/people?q=${encodeURIComponent(S.peopleQ)}`, feed: '/api/events?group=main&limit=40',
-    events: `/api/events?group=${S.eventGroup}&limit=60`, places: '/api/places', companies: '/api/companies', schedules: '/api/schedules', presence: '/api/presence', holidays: '/api/holidays',
+    events: `/api/events?group=${S.eventGroup}&limit=60`, places: '/api/places', companies: '/api/companies', schedules: '/api/schedules', presence: '/api/presence', today: '/api/today', holidays: '/api/holidays',
     attendance: (r => `/api/attendance?from=${r.from}&to=${r.to}`)(periodRange()),
   };
   await Promise.all(keys.map(async key => { S[key] = await S.api.get(paths[key]); }));
@@ -2544,13 +2596,38 @@ views.panel = () => html`
     <p class="lede" id="status">${statusText()}</p></div>${demoNote()}</header>
   ${areaBar()}
   <div class="panel-grid">
-    <div class="stack" style="gap:20px">${clientMode() ? S.companies.map(clientCard) : S.sites.length ? S.sites.map(siteCard) : html`<section class="card"><p class="empty">${viewCompany() ? `${viewCompany().name} todavía no tiene lugares. Se agregan en Mi empresa.` : 'Todavía no hay empresas. Se agregan en Instaladora, en Clientes, con sus lugares y sus usuarios.'}</p></section>`}</div>
+    <div class="stack" style="gap:20px">${todayCard()}${clientMode() ? S.companies.map(clientCard) : S.sites.length ? S.sites.map(siteCard) : html`<section class="card"><p class="empty">${viewCompany() ? `${viewCompany().name} todavía no tiene lugares. Se agregan en Mi empresa.` : 'Todavía no hay empresas. Se agregan en Instaladora, en Clientes, con sus lugares y sus usuarios.'}</p></section>`}</div>
     <section class="card flush" aria-label="Movimientos en vivo">
       <div class="card-head"><h2>Ahora</h2></div>${hoursChart(S.overview.hours)}
       <ol class="events" id="feed">${S.feed.filter(e => inGroup(e, 'main')).slice(0, 40).map(e => eventRow(e))}</ol>
       ${S.feed.length ? '' : html`<p class="empty">Acá van a aparecer los accesos a medida que ocurran.</p>`}
     </section>
   </div>`;
+
+/** El día del personal en una mirada: es lo primero que se pregunta a la mañana. Solo si alguien tiene turno hoy. */
+function todayCard() {
+  const t = S.today;
+  if (!t?.due) return t?.waiting ? html`<section class="card" id="today"><div class="card-head"><h2>Hoy<small>${count(t.waiting, 'persona entra', 'personas entran')} más tarde</small></h2></div></section>` : '';
+  const some = (title, tone, list, extra = () => '') => list.length ? html`<div class="today-row" data-tone="${tone}"><b>${title}</b><span>${list.slice(0, 6).map(p => `${p.name}${extra(p)}`).join(', ')}${list.length > 6 ? ` y ${list.length - 6} más` : ''}</span></div>` : '';
+  return html`<section class="card" id="today"><div class="card-head"><h2>Hoy<small>${t.missing.length || t.late.length ? `Vinieron ${t.came} de ${t.due}` : t.due === 1 ? 'Vino quien tenía que venir' : `Vinieron los ${t.due}, todos en hora`}</small></h2><a class="btn sm" href="#horario">Ver el horario</a></div>
+    ${some(t.missing.length === 1 ? 'Falta uno' : `Faltan ${t.missing.length}`, 'deny', t.missing)}
+    ${some(t.late.length === 1 ? 'Uno llegó tarde' : `${t.late.length} llegaron tarde`, 'warn', t.late, p => `, ${p.minutes} min`)}</section>`;
+}
+
+/** Se pone al día sola: al rato de cada pasada y cada cinco minutos, porque quien no llegó pasa de «entra más tarde» a «falta». */
+let todayTimer = 0;
+function refreshToday(ms = 3000) {
+  clearTimeout(todayTimer);
+  todayTimer = setTimeout(async () => {
+    if (S.me && S.view === 'panel' && !document.hidden) {
+      try { await load('today'); } catch { return refreshToday(300_000); }
+      const old = $('#today'), box = document.createElement('div');
+      box.innerHTML = todayCard();
+      if (old && box.firstElementChild) { if (old.outerHTML !== box.innerHTML.trim()) old.replaceWith(box.firstElementChild); } else if (old) old.remove(); else if (box.firstElementChild) $('.panel-grid > .stack')?.prepend(box.firstElementChild);
+    }
+    refreshToday(300_000);
+  }, ms);
+}
 
 // Mirando todas las empresas, la instaladora ve una ficha por cliente: cómo está y qué le pasa, sin entrar.
 // Tocarla lleva a ese cliente, con sus lugares y sus puertas.
@@ -2674,7 +2751,7 @@ views.eventos = () => html`
     ${S.events.length >= 60 ? html`<div class="form-actions" style="padding-bottom:12px"><button class="btn sm" type="button" data-action="event-more">Ver anteriores</button></div>` : ''}</section>`;
 actions['event-group'] = async el => { S.eventGroup = el.dataset.id; await load('events'); render(); };
 actions['event-more'] = async el => {
-  const older = await S.api.get(`/api/events?group=${S.eventGroup}&limit=60&before=${S.events.at(-1).ts}`);
+  const older = await S.api.get(`/api/events?group=${S.eventGroup}&limit=60&before=${S.events.at(-1).ts}&beforeId=${S.events.at(-1).id}`);
   S.events.push(...older);
   $('#event-list').insertAdjacentHTML('beforeend', older.map(e => eventRow(e, { long: true })).join(''));
   if (older.length < 60) el.parentElement.remove();
@@ -2714,7 +2791,7 @@ views.personas = () => html`
     ${S.peopleView === 'list' ? html`<div class="kind-filter">${seg('people-type', [['all', `Todos ${S.people.length}`], ...KINDS.map(k => [k, `${KIND_PLURAL[k]} ${peopleOfKind(k).length}`])], S.peopleType, 'Tipo de persona')}</div>` : ''}
   </section>
   <div id="people-list">${peopleBody()}</div>`;
-const peopleBody = () => S.peopleView === 'list' ? html`<section class="card flush"><ul class="rows">${peopleRows()}</ul></section>` : peopleBoard();
+const peopleBody = () => html`${S.people.length >= 2000 ? html`<p class="hint">Se muestran las primeras 2000 personas. Para ver a las demás, buscá por nombre, legajo o tarjeta.</p>` : ''}${S.peopleView === 'list' ? html`<section class="card flush"><ul class="rows">${peopleRows()}</ul></section>` : peopleBoard()}`;
 /** Redibuja solo el listado (al buscar o cuando llega algo en vivo), en la vista que esté elegida. */
 function drawPeople() { const el = $('#people-list'); if (el) setHTML(el, peopleBody()); }
 
@@ -2950,107 +3027,36 @@ forms.level = async (form, v) => {
 };
 
 // ── Equipos ──────────────────────────────────────────────────────────────────
-const canDo = c => {
+const canDo = ({ capabilities: c, connection, options }) => {
+  if (c.fire) return options?.fireOpen ? 'Avisa y abre las puertas si hay fuego' : 'Avisa si hay fuego o averías';
+  if (connection === 'file') return 'Sus marcas entran con un archivo';
   const list = [c.liveEvents && 'eventos en vivo', c.remoteOpen && 'apertura remota', c.people && 'alta de personas'].filter(Boolean);
   const text = list.length > 1 ? `${list.slice(0, -1).join(', ')} y ${list.at(-1)}` : list[0] ?? 'solo lectura';
   return text[0].toUpperCase() + text.slice(1);
 };
-const deviceChip = d => !d.enabled ? html`<span class="chip">Deshabilitado</span>` : d.status === 'online' ? html`<span class="chip" data-tone="pass">En línea</span>`
+const deviceChip = d => !d.enabled ? html`<span class="chip">Deshabilitado</span>` : d.connection === 'file' ? html`<span class="chip">Por archivo</span>`
+  : d.connection === 'push' && d.status !== 'online' && !d.last_seen ? html`<span class="chip" data-tone="warn">Esperando que llame</span>` : d.status === 'online' ? html`<span class="chip" data-tone="pass">En línea</span>`
   : d.status === 'offline' ? html`<span class="chip" data-tone="deny">Sin conexión</span>` : html`<span class="chip" data-tone="warn">Conectando</span>`;
 
 views.equipos = () => html`
-  ${head('Equipos', 'Controladoras, terminales faciales y porteros de todas las marcas, cada uno hablando su propio protocolo.')}
+  ${head('Equipos', 'Controladoras, faciales, relojes de personal y centrales de incendio de todas las marcas, juntos.')}
   ${areaBar()}
   ${S.sites.map(site => {
     const devices = S.devices.filter(d => d.site_id === site.id);
     return html`<section class="card flush"><div class="card-head"><h2>${site.name}<small>${areaSub(site)}</small></h2></div>
       <ul class="rows">${devices.length ? devices.map(d => html`<li><button class="row" type="button" data-action="device-edit" data-id="${d.id}">
-        <span class="badge">${icon('equipos')}</span>
-        <span class="row-main"><strong>${d.name}</strong><span>${d.brand_label} <span class="mono" style="display:inline">${d.host}:${d.port}</span>${d.model ? `, ${d.model}` : ''}</span>
-          <span>${canDo(d.capabilities)}${d.capabilities.people ? '' : '. Las personas se cargan con el software de la marca'}</span></span>
-        <span class="row-side">${deviceChip(d)}<span>${d.status === 'offline' ? d.status_detail : count(d.doors, 'puerta', 'puertas')}${d.sync_errors ? `, ${count(d.sync_errors, 'alta con error', 'altas con error')}` : ''}</span></span></button></li>`)
+        <span class="badge">${icon(d.capabilities.fire ? 'alert' : d.connection === 'file' ? 'planilla' : 'equipos')}</span>
+        <span class="row-main"><strong>${d.name}</strong><span>${d.brand_label}${d.connection === 'file' ? '' : html` <span class="mono" style="display:inline">${d.connection === 'push' ? d.host : `${d.host}:${d.port}`}</span>`}${d.model && d.connection !== 'file' ? `, ${d.model}` : ''}</span>
+          <span>${canDo(d)}</span></span>
+        <span class="row-side">${deviceChip(d)}<span>${d.status === 'offline' ? d.status_detail : d.doors ? count(d.doors, 'puerta', 'puertas') : ''}${d.sync_errors ? `, ${count(d.sync_errors, 'alta con error', 'altas con error')}` : ''}</span></span></button></li>`)
         : html`<li class="empty">Este lugar no tiene equipos todavía.</li>`}</ul></section>`;
   })}
   ${S.sites.length ? '' : html`<section class="card"><p class="empty">Antes de agregar equipos creá un lugar en Mi empresa: es donde están instalados.</p></section>`}`;
 
-/** Qué puede hacer Kliva con un equipo, dicho sin vueltas: es lo que mira el instalador antes de prometer algo. */
-function klivaPuede(c) {
-  const yes = [c.liveEvents && 'recibe los eventos', c.remoteOpen && 'abre a distancia', c.people && 'carga personas', c.history && 'recupera lo que pasó sin conexión',
-    c.readPeople && 'trae las personas ya cargadas', c.hold && 'abre todo en una evacuación', c.lock && 'bloquea las puertas'].filter(Boolean);
-  const no = [!c.people && 'cargar personas', !c.history && 'recuperar lo que pasó sin conexión', !c.readPeople && 'traer las personas ya cargadas', !c.lock && 'bloquear las puertas a distancia'].filter(Boolean);
-  return `${yes.join(', ').replace(/^./, x => x.toUpperCase())}.${no.length ? ` Todavía no: ${no.join(', ')}.` : ''}`;
-}
-const brandHint = b => {
-  const c = b.capabilities, con = [c.cards && 'tarjeta', c.pins && 'clave', c.faces && 'rostro'].filter(Boolean);
-  const with_ = con.length > 1 ? `${con.slice(0, -1).join(', ')} y ${con.at(-1)}` : con[0];
-  return c.people
-    ? `Con ${b.label}, Kliva recibe las marcas, abre a distancia y carga personas con ${with_}.${c.faces ? '' : ' El rostro y la huella se registran en el equipo.'}`
-    : `Con ${b.label}, Kliva recibe los eventos y abre puertas. El alta de personas en el panel todavía se hace con el software de la marca.`;
-};
-
-function deviceSheet(d) {
-  const first = S.brands[0];
-  sheet.open(d ? d.name : 'Agregar equipo', html`<form class="form" data-form="device" data-id="${d?.id ?? ''}">
-    ${d ? html`<dl class="facts"><dt>Marca</dt><dd>${d.brand_label}, ${d.protocol}</dd><dt>Modelo</dt><dd>${d.model || 'Sin leer todavía'}</dd>
-        <dt>Serie</dt><dd class="mono">${d.serial || 'Sin leer todavía'}</dd><dt>Firmware</dt><dd>${d.firmware || 'Sin leer todavía'}</dd>
-        ${d.status === 'offline' ? html`<dt>Problema</dt><dd>${d.status_detail}</dd>` : ''}<dt>Con Kliva</dt><dd>${klivaPuede(d.capabilities)}</dd></dl>`
-      : html`<fieldset><legend>Marca</legend><div class="pick">${S.brands.map(b => html`<label>
-          <input type="radio" name="brand" value="${b.brand}" ${b === first ? raw('checked') : ''}><strong>${b.label}</strong><small>${b.protocol}</small></label>`)}</div>
-          <p class="hint" id="brand-hint" style="margin-top:8px">${brandHint(first)}</p></fieldset>`}
-    <label class="field"><span>Nombre</span><input type="text" name="name" value="${d?.name}" placeholder="Controladora de portería" required></label>
-    ${areaPicker('site_id', d?.site_id ?? (S.vista.area || (S.sites.length === 1 ? S.sites[0].id : '')))}
-    <div class="form-row">
-      <label class="field"><span>Dirección IP</span><input type="text" name="host" class="mono" value="${d?.host}" placeholder="192.168.1.201" inputmode="decimal" required></label>
-      <label class="field"><span>Puerto</span><input type="number" name="port" class="mono" value="${d?.port ?? first.defaultPort}" min="1" max="65535" required></label>
-    </div>
-    <div class="form-row">
-      <label class="field"><span>Usuario</span><input type="text" name="username" value="${d?.username ?? first.defaultUser ?? 'admin'}" autocomplete="off"></label>
-      <label class="field"><span>Contraseña</span><input type="password" name="password" autocomplete="new-password" placeholder="${d ? 'Sin cambios' : ''}"></label>
-    </div>
-    <p class="hint">La contraseña del equipo se guarda cifrada y no vuelve a mostrarse.</p>
-    ${d ? html`<label class="check"><input type="checkbox" name="enabled" ${d.enabled ? raw('checked') : ''}><span>Habilitado<small>Deshabilitado, Kliva deja de conectarse a este equipo.</small></span></label>` : ''}
-    <div id="test-result"></div>
-    <p class="form-error" role="alert"></p>
-    <div class="form-actions"><button class="btn pri" type="submit">Guardar</button>
-      <button class="btn" type="button" data-action="device-test">Probar conexión</button>
-      ${d ? html`<button class="btn danger push" type="button" data-action="device-delete" data-id="${d.id}">Eliminar</button>` : ''}</div>
-    ${d?.capabilities.people || d?.capabilities.readPeople ? html`<div class="form-actions">
-      ${d.capabilities.readPeople ? html`<button class="btn sm" type="button" data-action="device-people" data-id="${d.id}">${icon('adentro')}<span>Traer las personas de este equipo</span></button>` : ''}
-      ${d.capabilities.people ? html`<button class="btn sm" type="button" data-action="device-resync" data-id="${d.id}">Reenviar todas las personas a este equipo</button>` : ''}</div>` : ''}
-  </form>`);
-}
-actions['device-new'] = () => deviceSheet(null); // si no hay lugares, se crea desde el mismo campo Lugar
-actions['device-edit'] = el => isAdmin() && deviceSheet(S.devices.find(d => d.id === el.dataset.id));
-actions['device-test'] = async el => {
-  const form = el.closest('form'), v = values(form), box = $('#test-result');
-  el.disabled = true;
-  box.innerHTML = html`<p class="result">Probando la conexión…</p>`;
-  try {
-    const info = await S.api.post('/api/devices/test', { id: form.dataset.id || undefined, brand: v.brand, host: v.host, port: Number(v.port), username: v.username, password: v.password });
-    box.innerHTML = html`<p class="result" data-tone="pass">Responde: ${[info.model, info.serial && `serie ${info.serial}`, info.firmware].filter(Boolean).join(', ')}. ${count(info.doors.length, 'puerta', 'puertas')}.</p>`;
-  } catch (e) {
-    box.innerHTML = html`<p class="result" data-tone="deny">${failText(e)}</p>`;
-  } finally { el.disabled = false; }
-};
-actions['device-delete'] = async el => {
-  if (!confirmed(el, 'Tocá de nuevo para eliminar')) return;
-  await S.api.del(`/api/devices/${el.dataset.id}`);
-  await load('devices', 'doors', 'levels', 'people', 'overview', 'notices', 'companies');
-  sheet.close(); render(); toast('Equipo eliminado');
-};
-actions['device-resync'] = async el => { await S.api.post(`/api/devices/${el.dataset.id}/resync`); toast('Reenvío en marcha'); };
-forms.device = async (form, v) => {
-  const id = form.dataset.id;
-  const body = { name: v.name, site_id: v.site_id, host: v.host, port: Number(v.port), username: v.username, ...(v.password && { password: v.password }) };
-  if (id) await S.api.patch(`/api/devices/${id}`, { ...body, enabled: v.enabled });
-  else await S.api.post('/api/devices', { ...body, brand: v.brand });
-  await load('devices', 'doors', 'overview', 'companies');
-  sheet.close(); render(); toast(id ? 'Cambios guardados' : 'Equipo agregado: conectando');
-};
-
 // ── Integraciones: Olumi, Ondi y otros sistemas ──────────────────────────────
 const TOPIC = { access: ['Accesos', 'Cada persona que pasa, las aperturas remotas y el botón de salida'], denied: ['Rechazos', 'Cada intento que el equipo no dejó pasar, con el motivo'],
-  alert: ['Alertas', 'Puerta forzada o retenida, coacción y equipo manipulado'], device: ['Equipos', 'Cuando un equipo se queda sin conexión y cuando vuelve'] };
+  alert: ['Alertas', 'Incendio, puerta forzada o retenida, coacción y equipo manipulado'], device: ['Equipos', 'Cuando un equipo se queda sin conexión y cuando vuelve'],
+  summary: ['Resumen del día', 'A las 9, quién faltó, quién llegó tarde y qué equipos están caídos'] };
 const hookFor = name => S.integrations?.webhooks.find(w => fold(w.name).includes(name));
 const keyFor = name => S.integrations?.keys.find(k => fold(k.name).includes(name));
 
@@ -3193,7 +3199,8 @@ const settings = {
         <a class="btn" href="#eventos">Los eventos se bajan como planilla</a></div></section>
     <section class="card flush"><div class="card-head"><h2>Copias de respaldo<small>${S.security.backups ? 'Una por día, automática; se guardan las últimas siete en el servidor' : 'Con PostgreSQL las hace el servidor de la base de datos'}</small></h2>
       ${S.security.backups ? html`<button class="btn sm" type="button" data-action="backup-now">Hacer una ahora</button>` : ''}</div>
-      <ul class="rows" id="backup-list">${S.security.backups ? html`<li class="empty">Cargando…</li>` : html`<li class="empty">Pedile a quien administra la base que confirme que se están haciendo y que probó restaurar una.</li>`}</ul></section>`,
+      <ul class="rows" id="backup-list">${S.security.backups ? html`<li class="empty">Cargando…</li>` : html`<li class="empty">Pedile a quien administra la base que confirme que se están haciendo y que probó restaurar una.</li>`}</ul></section>
+    ${S.security.backups ? html`<section class="card" id="outside"><div class="card-head"><h2>Segunda copia, fuera de esta computadora<small>Si la computadora se rompe o la roban, es la que te salva</small></h2></div><div id="outside-body"><p class="hint">Cargando…</p></div></section>` : ''}`,
 
   apariencia: () => { const l = look.get(), current = (l.accent ?? ACCENTS[0][0]).toUpperCase(); return html`
     <section class="card"><div class="card-head"><h2>Día o noche</h2></div>${window.utTema ? html`<div class="ut-tema-par">${raw(utTema.boton({ oscuro: root.dataset.mode === 'dark', attrs: `data-action="look-mode" data-id="${root.dataset.mode === 'dark' ? 'light' : 'dark'}"` }))}${raw(utTema.auto({ activo: !l.mode, texto: 'Automático', title: 'Automático: como la computadora o el teléfono', attrs: 'data-action="look-mode" data-id=""' }))}</div>` : seg('look-mode', [['', 'Automático'], ['light', 'Día'], ['dark', 'Noche']], l.mode ?? '', 'Día o noche')}</section>
@@ -3222,7 +3229,8 @@ async function fillSettings() {
     if (still()) setHTML($('#audit-list'), audit.length ? audit.map(a => html`<li class="ev long"><time>${dayFormat.format(a.ts)}</time><span class="sign" aria-hidden="true"></span>
       <span><strong>${a.action}</strong><span class="ev-where">${[a.detail, a.user_name].filter(Boolean).join(', por ')}</span></span></li>`) : html`<li class="empty">Sin movimientos todavía.</li>`);
   } else if (tab === 'datos' && S.security.backups) {
-    const backups = await S.api.get('/api/backups');
+    const [backups, out] = await Promise.all([S.api.get('/api/backups'), S.api.get('/api/backups/outside')]);
+    if (still()) setHTML($('#outside-body'), outsideForm(out));
     if (still()) setHTML($('#backup-list'), backups.length ? backups.map(b => html`<li class="row flat"><span class="badge">${icon('data')}</span>
       <span class="row-main"><strong>${dayFormat.format(b.at)}</strong><span class="mono">backups/${b.name}</span></span><span class="row-side">${(b.size / 1048576).toFixed(1).replace('.', ',')} MB<button class="btn sm" type="button" data-action="backup-restore" data-id="${b.name}" data-at="${b.at}">Restaurar</button></span></li>`) : html`<li class="empty">Todavía no hay copias.</li>`);
   }
@@ -3237,6 +3245,15 @@ actions.export = async () => {
   await S.api.download(`/api/export${$('#export-faces').checked ? '?fotos=1' : ''}`, `kliva-copia-${toLocalInput(Date.now()).slice(0, 10)}.json`);
   toast('Copia descargada');
 };
+function outsideForm(o) {
+  return html`<form class="form" data-form="outside">
+    <label class="field"><span>Carpeta en la computadora de Kliva</span><input type="text" name="dir" class="mono" value="${o.dir}" placeholder="${S.system === 'win32' ? 'D:\\Copias Kliva' : '/Volumes/Pendrive/Kliva'}" autocomplete="off" spellcheck="false">
+      <small>Un pendrive, un disco de red, o una carpeta que se sube sola a la nube. Va una copia por día y quedan las últimas 30. Llevan todo lo necesario para empezar en otra computadora: que la vea solo gente de confianza.</small></label>
+    ${o.dir ? html`<p class="result" data-tone="${o.error ? 'deny' : 'pass'}">${o.error ? `${o.error}. ${o.at ? `La última que salió bien es del ${dayFormat.format(o.at)}.` : ''}` : `Última copia: ${dayFormat.format(o.at)}.`}</p>` : ''}
+    <p class="form-error" role="alert"></p>
+    <div class="form-actions"><button class="btn pri" type="submit">${o.dir ? 'Guardar y copiar ahora' : 'Activar'}</button></div></form>`;
+}
+forms.outside = async (_form, v) => { const o = await S.api.post('/api/backups/outside', { dir: v.dir }); setHTML($('#outside-body'), outsideForm(o)); toast(!o.dir ? 'Segunda copia apagada' : o.error ? 'No se pudo copiar' : 'Segunda copia hecha', o.error ? 'deny' : undefined); };
 actions['backup-now'] = async () => { await S.api.post('/api/backups'); toast('Copia hecha'); fillSettings(); };
 actions['backup-restore'] = el => sheet.open('Restaurar una copia', html`<form class="form" data-form="backup-restore" data-id="${el.dataset.id}">
     <p>Kliva vuelve a como estaba el <b>${dayFormat.format(Number(el.dataset.at))}</b>: personas, puertas, turnos, usuarios y eventos.</p>
@@ -3433,11 +3450,11 @@ actions['replay-play'] = async el => {
   sheet.close();
   let events = [];
   try {
-    for (let before = to; events.length < 4000;) {
-      const page = await S.api.get(`/api/events?group=access&from=${from}&before=${before}&limit=1000`);
+    for (let before = to, beforeId = ''; events.length < 4000;) {
+      const page = await S.api.get(`/api/events?group=access&from=${from}&before=${before}&beforeId=${beforeId}&limit=1000`);
       events.push(...page);
       if (page.length < 1000) break;
-      before = page.at(-1).ts;
+      ({ ts: before, id: beforeId } = page.at(-1));
     }
   } catch (e) { return toast(failText(e), 'deny'); }
   events = events.filter(e => doors.has(e.door_id)).reverse();
@@ -3844,7 +3861,7 @@ function daysText(days) {
 }
 const scheduleText = x => `${daysText(x.days)}, ${hhmmText(x.start_min)} a ${hhmmText(x.end_min)}${x.end_min <= x.start_min ? ' del día siguiente' : ''}`;
 
-const ESTADO_TONO = { ok: 'pass', tarde: 'warn', salio_antes: 'warn', ausente: 'deny', en_curso: 'accent', sin_salida: 'warn' };
+const ESTADO_TONO = { ok: 'pass', tarde: 'warn', salio_antes: 'warn', ausente: 'deny', en_curso: 'accent', sin_salida: 'warn', licencia: 'accent' };
 const stateChip = state => html`<span class="chip" ${ESTADO_TONO[state] ? raw(`data-tone="${ESTADO_TONO[state]}"`) : ''}>${ESTADO[state]}</span>`;
 
 const PERIODS = [['hoy', 'Hoy'], ['semana', 'Esta semana'], ['mes', 'Este mes']];
@@ -3866,14 +3883,14 @@ views.horario = () => {
       <div><strong>${people.filter(p => p.inside).length}</strong><span>Adentro ahora</span></div>
       <div data-tone="${sum('late') ? 'warn' : ''}"><strong>${sum('late')}</strong><span>Llegadas tarde</span></div>
       <div data-tone="${sum('absent') ? 'deny' : ''}"><strong>${sum('absent')}</strong><span>Faltas</span></div>
-      <div><strong>${Math.round(sum('minutes') / 60)}</strong><span>Horas trabajadas</span></div></section>
+      <div><strong>${Math.round(sum('minutes') / 60)}</strong><span>${sum('over') >= 30 ? `Horas trabajadas, ${Math.round(sum('over') / 60) || 1} de más` : 'Horas trabajadas'}</span></div></section>
     ${lostCard(A, people, period)}
     <section class="card flush"><div class="card-head"><h2>Personas<small>${count(people.length, 'persona con turno o con pasadas', 'personas con turno o con pasadas')} ${period}</small></h2></div>
       <ul class="rows">${people.length ? people.map(p => html`<li><button class="row" type="button" data-action="horario-person" data-id="${p.id}">
         <span class="avatar">${initials(p.name)}</span>
         <span class="row-main"><strong>${p.name}</strong><span>${[p.schedule || 'Sin turno', !S.vista.area && areaById(p.site_id)?.name].filter(Boolean).join(', ')}</span></span>
         <span class="row-side"><span>${p.minutes ? hoursText(p.minutes) : 'Sin horas'}${p.days ? `, ${count(p.days, 'día', 'días')}` : ''}</span>
-          <span class="chips">${p.inside ? stateChip('en_curso') : ''}${p.late ? html`<span class="chip" data-tone="warn">${count(p.late, 'tarde', 'tardes')}</span>` : ''}${p.absent ? html`<span class="chip" data-tone="deny">${count(p.absent, 'falta', 'faltas')}</span>` : ''}</span></span>
+          <span class="chips">${p.inside ? stateChip('en_curso') : ''}${p.late ? html`<span class="chip" data-tone="warn">${count(p.late, 'tarde', 'tardes')}</span>` : ''}${p.absent ? html`<span class="chip" data-tone="deny">${count(p.absent, 'falta', 'faltas')}</span>` : ''}${p.leave ? html`<span class="chip" data-tone="accent">De licencia</span>` : ''}</span></span>
         </button></li>`) : html`<li class="empty">Nadie con turno todavía. Creá un turno abajo y asignalo en la ficha de cada persona.</li>`}</ul></section>`
     : html`<section class="card"><p class="empty">Cargando…</p></section>`}
   <section class="card flush"><div class="card-head"><h2>Turnos<small>El horario esperado de cada grupo, con su tolerancia para llegar</small></h2>
@@ -3945,12 +3962,32 @@ actions['horario-person'] = el => {
   const p = still(S.attendance?.people.find(x => x.id === el.dataset.id), 'Esa persona'), days = S.attendance.days.filter(d => d.person_id === p.id).reverse();
   sheet.open(p.name, html`
     <dl class="facts"><dt>Turno</dt><dd>${p.schedule || 'Sin turno'}</dd>${areaById(p.site_id) ? html`<dt>Lugar</dt><dd>${areaById(p.site_id).name}</dd>` : ''}
-      <dt>${PERIODS.find(x => x[0] === S.horarioPeriod)?.[1] ?? 'Período'}</dt><dd>${hoursText(p.minutes)} en ${count(p.days, 'día', 'días')}${p.late ? `, ${count(p.late, 'llegada tarde', 'llegadas tarde')}` : ''}${p.absent ? `, ${count(p.absent, 'falta', 'faltas')}` : ''}</dd></dl>
+      <dt>${PERIODS.find(x => x[0] === S.horarioPeriod)?.[1] ?? 'Período'}</dt><dd>${hoursText(p.minutes)} en ${count(p.days, 'día', 'días')}${p.late ? `, ${count(p.late, 'llegada tarde', 'llegadas tarde')}` : ''}${p.absent ? `, ${count(p.absent, 'falta', 'faltas')}` : ''}</dd>${p.over ? html`<dt>De más</dt><dd>${hoursText(p.over)} por encima de su turno</dd>` : ''}</dl>
     ${days.length ? html`<p class="hint">Tocá un día para ver sus marcas${canHR() ? ' y corregirlas' : ''}.</p>` : ''}
     <ul class="rows">${days.length ? days.map(d => html`<li><button class="row" type="button" data-action="horario-day" data-id="${p.id}" data-date="${d.date}">
       <span class="row-main"><strong>${dayName(d.date)}</strong><span>${d.start ? `Turno ${clockText(d.start)} a ${clockText(d.end)}` : 'Sin turno ese día'}</span></span>
-      <span class="row-side"><span class="chips">${d.fixed ? html`<span class="chip plain">Corregido</span>` : ''}${stateChip(d.state)}</span><span>${d.entry ? `${clockText(d.entry)} a ${d.exit ? clockText(d.exit) : '…'}${d.minutes ? `, ${hoursText(d.minutes)}` : ''}` : 'Sin pasadas'}${d.late ? `, ${d.late} min tarde` : ''}${d.early ? `, ${d.early} min antes` : ''}</span></span></button></li>`)
-      : html`<li class="empty">Sin días con turno ni pasadas en este período.</li>`}</ul>`);
+      <span class="row-side"><span class="chips">${d.fixed ? html`<span class="chip plain">Corregido</span>` : ''}${stateChip(d.state)}</span><span>${d.entry ? `${clockText(d.entry)} a ${d.exit ? clockText(d.exit) : '…'}${d.minutes ? `, ${hoursText(d.minutes)}` : ''}` : 'Sin pasadas'}${d.leave ? `, ${LICENCIAS[d.leave]}` : ''}${d.over ? `, ${hoursText(d.over)} de más` : ''}${d.late ? `, ${d.late} min tarde` : ''}${d.early ? `, ${d.early} min antes` : ''}</span></span></button></li>`)
+      : html`<li class="empty">Sin días con turno ni pasadas en este período.</li>`}</ul>
+    ${canHR() && p.schedule_id ? html`<h3>Licencias</h3><div id="leaves" data-id="${p.id}"><p class="hint">Cargando…</p></div>` : ''}`);
+  if (canHR() && p.schedule_id) drawLeaves(p.id);
+};
+// Licencias: los días en que no se la espera. No cuentan como falta ni salen en el resumen de la mañana.
+const dayShort = day => new Date(`${day}T12:00`).toLocaleDateString('es-UY', { day: 'numeric', month: 'short', year: 'numeric' });
+async function drawLeaves(id) {
+  const list = await S.api.get(`/api/people/${id}/leaves`), box = $(`#leaves[data-id="${id}"]`), today = toLocalInput(Date.now()).slice(0, 10);
+  if (!box) return;
+  setHTML(box, html`${list.length ? html`<ul class="rows">${list.slice(0, 8).map(l => html`<li class="row flat"><span class="row-main"><strong>${LICENCIAS[l.kind]}</strong><span>${l.from_day === l.to_day ? dayShort(l.from_day) : `${dayShort(l.from_day)} a ${dayShort(l.to_day)}`}</span>${l.note ? html`<span>${l.note}</span>` : ''}</span>
+      <button class="btn sm" type="button" data-action="leave-delete" data-id="${l.id}" data-person="${id}">Quitar</button></li>`)}</ul>` : ''}
+    <form class="form" data-form="leave" data-id="${id}"><div class="form-row"><label class="field"><span>Desde</span><input type="date" name="from" value="${today}" required></label><label class="field"><span>Hasta</span><input type="date" name="to" value="${today}" required></label></div>
+      <div class="form-row"><label class="field"><span>Tipo</span><select name="kind">${Object.entries(LICENCIAS).map(([k, t]) => html`<option value="${k}">${t}</option>`)}</select></label><label class="field"><span>Nota, si hace falta</span><input type="text" name="note" maxlength="120" autocomplete="off"></label></div>
+      <p class="form-error" role="alert"></p><div class="form-actions"><button class="btn" type="submit">Agregar licencia</button></div></form>`);
+}
+const leaveDone = async (id, text) => { await load('attendance', 'today'); render(); actions['horario-person']({ dataset: { id } }); toast(text); };
+forms.leave = async (form, v) => { await S.api.post(`/api/people/${form.dataset.id}/leaves`, v); await leaveDone(form.dataset.id, 'Licencia agregada'); };
+actions['leave-delete'] = async el => {
+  if (!confirmed(el, 'Tocá de nuevo')) return;
+  await S.api.del(`/api/leaves/${el.dataset.id}`);
+  await leaveDone(el.dataset.person, 'Licencia quitada');
 };
 const clockText = ts => hourFormat.format(ts);
 
@@ -4069,6 +4106,8 @@ function scheduleSheet(x) {
     <p class="hint">Si la salida es más temprano que la entrada, es un turno de noche: sale al día siguiente.</p>
     <label class="field"><span>Tolerancia para llegar</span><select name="tolerance">${[0, 5, 10, 15, 20, 30].map(m => html`<option value="${m}" ${(x?.tolerance ?? 10) === m ? raw('selected') : ''}>${m ? `${m} minutos` : 'Sin tolerancia'}</option>`)}</select>
       <small>Llegar dentro de ese margen no cuenta como tarde. Lo mismo para irse antes.</small></label>
+    <label class="field"><span>Descanso que no se paga</span><select name="rest_min">${[...new Set([0, 15, 30, 45, 60, 90, 120, x?.rest_min ?? 0])].sort((a, b) => a - b).map(m => html`<option value="${m}" ${(x?.rest_min ?? 0) === m ? raw('selected') : ''}>${m ? `${m} minutos` : 'No se descuenta'}</option>`)}</select>
+      <small>Se resta de las horas de cada día trabajado.</small></label>
     <p class="form-error" role="alert"></p>
     ${canHR() ? html`<div class="form-actions"><button class="btn pri" type="submit">Guardar</button>
       ${x ? html`<button class="btn danger push" type="button" data-action="schedule-delete" data-id="${x.id}">Eliminar</button>` : ''}</div>` : ''}
@@ -4083,7 +4122,7 @@ actions['schedule-delete'] = async el => {
   sheet.close(); render(); toast('Turno eliminado');
 };
 forms.schedule = async (form, v) => {
-  const id = form.dataset.id, body = { name: v.name, days: (v.days ?? []).map(Number), start: v.start, end: v.end, tolerance: Number(v.tolerance), company_id: v.company_id || viewCompany()?.id };
+  const id = form.dataset.id, body = { name: v.name, days: (v.days ?? []).map(Number), start: v.start, end: v.end, tolerance: Number(v.tolerance), rest_min: Number(v.rest_min), company_id: v.company_id || viewCompany()?.id };
   if (id) await S.api.patch(`/api/schedules/${id}`, body); else await S.api.post('/api/schedules', body);
   await load('schedules', 'attendance');
   sheet.close(); render(); toast(id ? 'Turno guardado' : 'Turno agregado');
@@ -4315,7 +4354,7 @@ actions['device-people'] = async el => {
     <p class="hint">${fresh.length ? `${count(fresh.length, 'persona de este equipo no está', 'personas de este equipo no están')} en Kliva. Al traerlas conservan su legajo, sus tarjetas y el paso por las puertas de este equipo. El rostro queda en el equipo, tal como está.`
       : list.length ? 'Todas las personas de este equipo ya están en Kliva.' : 'El equipo no tiene personas cargadas.'}</p>
     ${fresh.length ? html`<fieldset><legend>Para traer</legend>${fresh.map(p => html`<label class="check"><input type="checkbox" name="refs" data-list value="${p.ref}" checked>
-      <span>${p.name || 'Sin nombre'}<small>${[`Legajo ${p.ref}`, p.cards.length && count(p.cards.length, 'tarjeta', 'tarjetas'), p.has_face && 'rostro'].filter(Boolean).join(', ')}</small></span></label>`)}</fieldset>` : ''}
+      <span>${p.name || 'Sin nombre'}<small>${[p.same ? `Es ${p.same.name}, que ya está en Kliva: se une` : `Legajo ${p.ref}`, p.cards.length && count(p.cards.length, 'tarjeta', 'tarjetas'), p.has_face && 'rostro'].filter(Boolean).join(', ')}</small></span></label>`)}</fieldset>` : ''}
     ${fresh.length && list.length > fresh.length ? html`<p class="hint">${count(list.length - fresh.length, 'persona más del equipo ya está', 'personas más del equipo ya están')} en Kliva.</p>` : ''}
     <p class="form-error" role="alert"></p>
     ${fresh.length ? html`<div class="form-actions"><button class="btn pri" type="submit">Traer a Kliva</button></div>` : ''}</form>`);
@@ -4325,7 +4364,8 @@ forms['device-people'] = async (form, v) => {
   const r = await S.api.post(`/api/devices/${form.dataset.id}/people`, { refs: v.refs });
   await load('people', 'levels', 'overview', 'companies');
   sheet.close(); render();
-  toast(r.skipped.length ? `${count(r.added, 'persona traída', 'personas traídas')}; ${r.skipped.length} no: ${r.skipped[0].why}` : count(r.added, 'persona traída', 'personas traídas'), r.skipped.length ? 'deny' : undefined);
+  const done = [r.added && count(r.added, 'persona traída', 'personas traídas'), r.joined && count(r.joined, 'unida a su ficha', 'unidas a su ficha')].filter(Boolean).join(', ') || 'Ninguna traída';
+  toast(r.skipped.length ? `${done}; ${r.skipped.length} no: ${r.skipped[0].why}` : done, r.skipped.length ? 'deny' : undefined);
 };
 
 // Al día (29/12): nadie se queda con una versión vieja abierta, como en Ondi. Al volver a la pestaña y cada unos minutos se mira qué versión hay en
@@ -4375,6 +4415,154 @@ actions['nuevo-ver'] = () => { cierraNuevo(); sheet.open('Actualizar Kliva', htm
       <li>Los datos, los usuarios y la licencia siguen igual.</li>
       <li>Kliva no responde durante un minuto, más o menos. Mientras tanto los equipos siguen abriendo a quien ya tienen cargado.</li></ul>
     <div class="form-actions"><a class="btn pri" href="https://unitytech.uy/descargas/#kliva" target="_blank" rel="noopener">Ir a la descarga</a></div>`); };
+
+// La ficha de un equipo: qué se pide según la marca (una IP, un número de serie, una clave…), la revisión de por qué no conecta
+// y las marcas que llegan en un archivo.
+const ADDRESS = { label: 'Dirección IP', placeholder: '192.168.1.201', inputmode: 'decimal', port: true };
+const brandBy = id => S.brands.find(b => b.brand === id);
+const viaNet = b => b.connection === 'pull';
+const CARD_FORMATS = [['', 'Automático'], ['dec', 'Número común (decimal)'], ['hex', 'Hexadecimal'], ['dec-inv', 'Decimal, con los bytes al revés'], ['hex-inv', 'Hexadecimal, con los bytes al revés'],
+  ['w26', '26 bits, un solo número'], ['w26-sitio', '26 bits, código de sitio y número']];
+
+/** Qué puede hacer Kliva con un equipo, dicho sin vueltas: es lo que mira el instalador antes de prometer algo. */
+function klivaPuede(b) {
+  const c = b.capabilities;
+  if (c.fire) return 'Avisa las alarmas y las averías, y puede abrir las puertas de todo el lugar. Solo escucha: no le da órdenes a la central.';
+  if (b.connection === 'file') return 'Suma al horario las marcas que trae el archivo del reloj.';
+  const yes = [c.liveEvents && 'recibe los eventos', c.remoteOpen && 'abre a distancia', c.people && 'carga personas', c.history && 'recupera lo que pasó sin conexión',
+    c.readPeople && 'trae las personas ya cargadas', c.hold && 'abre todo en una evacuación', c.lock && 'bloquea las puertas'].filter(Boolean);
+  const no = [!c.people && 'cargar personas', !c.history && 'recuperar lo que pasó sin conexión', !c.readPeople && 'traer las personas ya cargadas', !c.lock && 'bloquear las puertas a distancia'].filter(Boolean);
+  return `${yes.join(', ').replace(/^./, x => x.toUpperCase())}.${no.length ? ` Todavía no: ${no.join(', ')}.` : ''}`;
+}
+function brandHint(b) {
+  const c = b.capabilities, con = [c.cards && 'tarjeta', c.pins && 'clave', c.faces && 'rostro'].filter(Boolean);
+  const with_ = con.length > 1 ? `${con.slice(0, -1).join(', ')} y ${con.at(-1)}` : con[0];
+  const does = c.fire || b.connection === 'file' ? klivaPuede(b) : `Kliva recibe las marcas, abre a distancia y carga personas con ${with_}.${c.faces ? '' : ' El rostro y la huella se registran en el equipo.'}`;
+  return [does, b.address?.hint].filter(Boolean);
+}
+
+const check = (name, on, title, sub) => html`<label class="check"><input type="checkbox" name="${name}" ${on ? raw('checked') : ''}><span>${title}<small>${sub}</small></span></label>`;
+/** Los datos que pide cada marca. v: lo ya escrito, para no perderlo al cambiar de marca. */
+function deviceFields(b, d, v = {}) {
+  const a = { ...ADDRESS, ...b.address, port: b.address ? Boolean(b.address.port) : true }, o = d?.options ?? {}, key = b.login === 'key';
+  const calling = b.connection === 'push' && !b.capabilities.fire && !d ? (S.calling ?? []) : [];
+  return html`${(d ? [b.address?.hint].filter(Boolean) : brandHint(b)).map(t => html`<p class="hint">${t}</p>`)}
+    ${calling.length ? html`<fieldset><legend>Llamando ahora a Kliva</legend><div class="pick">${calling.map(c => html`<label><input type="radio" name="caller" value="${c.serial}"><strong class="mono">${c.serial}</strong><small>${[c.model, c.ip].filter(Boolean).join(', ')}</small></label>`)}</div></fieldset>` : ''}
+    <div class="form-row">
+      <label class="field"><span>${a.label}</span><input type="text" name="host" class="mono" value="${v.host || d?.host || a.fixed || ''}" placeholder="${a.placeholder}" inputmode="${a.inputmode}" ${a.fixed ? raw('readonly') : ''} required></label>
+      ${a.port ? html`<label class="field"><span>Puerto</span><input type="number" name="port" class="mono" value="${d?.port ?? b.defaultPort}" min="1" max="65535" required></label>` : html`<input type="hidden" name="port" value="${d?.port ?? b.defaultPort}">`}
+    </div>
+    ${b.login ? html`<div class="form-row">
+      ${key ? '' : html`<label class="field"><span>Usuario</span><input type="text" name="username" value="${d?.username ?? b.defaultUser ?? 'admin'}" autocomplete="off"></label>`}
+      <label class="field"><span>${!key ? 'Contraseña' : b.capabilities.fire ? 'Clave de cifrado, si usa' : 'Clave de comunicación, si tiene'}</span><input type="password" name="password" autocomplete="new-password" placeholder="${d ? 'Sin cambios' : ''}"></label>
+    </div><p class="hint">Se guarda cifrada y no vuelve a mostrarse.</p>` : ''}
+    ${b.https ? check('secure', d ? d.secure : b.defaultPort === 443, 'Conexión segura (HTTPS)', 'Si el equipo solo abre con https en el navegador. Usa el puerto 443.') : ''}
+    ${b.capabilities.fire || b.fireInput ? check('opt_fireOpen', o.fireOpen ?? b.capabilities.fire, b.capabilities.fire ? 'Si hay fuego, abrir todas las puertas del lugar' : 'Si su entrada de incendio se activa, abrir todo el lugar', 'Abre también las de las otras marcas. Volver a cerrar lo decide una persona.') : ''}
+    ${b.brand === 'incendio-contactos' ? html`<div class="form-row">
+      <label class="field"><span>Entrada con el relé de alarma</span><input type="number" name="opt_alarm" value="${o.alarm ?? 1}" min="1" max="64" required></label>
+      <label class="field"><span>Entrada con el relé de avería</span><input type="number" name="opt_fault" value="${o.fault ?? 2}" min="0" max="64" required><small>0 si no está conectado.</small></label></div>
+      ${check('opt_closed', o.closed, 'Los contactos están cerrados en reposo', 'Así, un cable cortado también avisa.')}` : ''}
+    ${b.capabilities.fire ? html`<p class="result" data-tone="warn">Kliva es un aviso más, no la protección: la central tiene que liberar las puertas por su propio cableado, aunque la red o esta computadora no anden.</p>` : ''}
+    ${d && b.capabilities.cards ? html`<label class="field"><span>Cómo lee las tarjetas</span><select name="card_format">${CARD_FORMATS.map(([id, label]) => html`<option value="${id}" ${(d.card_format ?? '') === id ? raw('selected') : ''}>${label}</option>`)}</select>
+      <small>La misma tarjeta puede dar otro número en otra marca. En automático, Kliva lo descubre cuando alguien pasa una tarjeta que ya conoce.</small></label>` : ''}`;
+}
+const deviceBody = (form, v) => {
+  const options = Object.fromEntries(Object.entries(v).filter(([k]) => k.startsWith('opt_')).map(([k, x]) => [k.slice(4), x]));
+  return { id: form.dataset.id || undefined, brand: v.brand, host: v.host, port: Number(v.port), username: v.username ?? '', ...(v.password && { password: v.password }), ...('secure' in v && { secure: v.secure }), ...('card_format' in v && { card_format: v.card_format }), options };
+};
+
+function deviceSheet(d) {
+  const b = d ? brandBy(d.brand) : S.brands[0], groups = [...new Set(S.brands.map(x => x.group))];
+  sheet.open(d ? d.name : 'Agregar equipo', html`<form class="form" data-form="device" data-id="${d?.id ?? ''}">
+    ${d ? html`<dl class="facts"><dt>Marca</dt><dd>${d.brand_label}</dd>${d.connection === 'file' ? '' : html`<dt>Modelo</dt><dd>${d.model || 'Sin leer todavía'}</dd>
+        ${d.capabilities.fire ? '' : html`<dt>Serie</dt><dd class="mono">${d.serial || 'Sin leer todavía'}</dd><dt>Firmware</dt><dd>${d.firmware || 'Sin leer todavía'}</dd>`}`}
+        ${d.status === 'offline' ? html`<dt>Problema</dt><dd>${d.status_detail}</dd>` : ''}<dt>Con Kliva</dt><dd>${klivaPuede(b)}</dd></dl>`
+      : groups.map(g => html`<fieldset><legend>${g}</legend><div class="pick">${S.brands.filter(x => x.group === g).map(x => html`<label>
+          <input type="radio" name="brand" value="${x.brand}" ${x === b ? raw('checked') : ''}><strong>${x.label}</strong><small>${x.protocol}</small></label>`)}</div></fieldset>`)}
+    <label class="field"><span>Nombre</span><input type="text" name="name" value="${d?.name}" placeholder="Controladora de portería" required></label>
+    ${areaPicker('site_id', d?.site_id ?? (S.vista.area || (S.sites.length === 1 ? S.sites[0].id : '')))}
+    <div id="device-fields" class="form">${deviceFields(b, d)}</div>
+    ${d ? html`<label class="check"><input type="checkbox" name="enabled" ${d.enabled ? raw('checked') : ''}><span>Habilitado<small>Deshabilitado, Kliva deja de conectarse a este equipo.</small></span></label>` : ''}
+    <div id="test-result"></div>
+    <p class="form-error" role="alert"></p>
+    <div class="form-actions"><button class="btn pri" type="submit">Guardar</button>
+      <button class="btn" type="button" data-action="device-test" ${b.connection === 'file' ? raw('hidden') : ''}>Revisar conexión</button>
+      ${d ? html`<button class="btn danger push" type="button" data-action="device-delete" data-id="${d.id}">Eliminar</button>` : ''}</div>
+    ${d && !d.capabilities.fire ? html`<div class="form-actions">
+      ${d.capabilities.readPeople ? html`<button class="btn sm" type="button" data-action="device-people" data-id="${d.id}">${icon('adentro')}<span>Traer las personas de este equipo</span></button>` : ''}
+      ${d.capabilities.people ? html`<button class="btn sm" type="button" data-action="device-resync" data-id="${d.id}">Reenviar todas las personas a este equipo</button>` : ''}
+      <label class="btn sm file"><input type="file" id="marcas-file" data-id="${d.id}" accept=".dat,.txt,.csv,.afd,text/plain,text/csv">${icon('planilla')}<span>Cargar marcas desde un archivo</span></label></div>
+      ${d.connection === 'file' ? html`<p class="hint">El archivo que baja el reloj al pendrive, una planilla con legajo y fecha y hora, o el AFD de Brasil. Lo repetido no se vuelve a cargar.</p>` : ''}` : ''}
+  </form>`);
+  if (!d) S.api.get('/api/devices/calling').then(list => { S.calling = list; }, () => { S.calling = []; });
+}
+actions['device-new'] = () => deviceSheet(null); // si no hay lugares, se crea desde el mismo campo Lugar
+actions['device-edit'] = el => isAdmin() && deviceSheet(S.devices.find(d => d.id === el.dataset.id));
+
+/** Al elegir otra marca cambian los datos que se piden; la dirección ya escrita se conserva si sigue siendo una IP. */
+function deviceBrandChanged(form, id) {
+  const b = brandBy(id), was = form.elements.host?.value ?? '', ip = /^[\d.]+$/.test(was);
+  setHTML($('#device-fields'), deviceFields(b, null, { host: viaNet(b) && ip ? was : '' }));
+  $('#test-result').innerHTML = '';
+  $('[data-action="device-test"]', form).hidden = b.connection === 'file';
+}
+
+// ── Revisar conexión: paso por paso, qué anda, qué no y qué hacer ──
+actions['device-test'] = async el => {
+  const form = el.closest('form'), box = $('#test-result');
+  if (!form.reportValidity()) return;
+  el.disabled = true;
+  box.innerHTML = html`<p class="result">Revisando el equipo…</p>`;
+  try {
+    const r = S.lastCheck = await S.api.post('/api/devices/diagnose', deviceBody(form, values(form)));
+    box.innerHTML = html`<div class="result" data-tone="${r.ok ? 'pass' : 'deny'}"><ul class="checks">${r.steps.map(s => html`<li data-ok="${String(s.ok)}"><span aria-hidden="true">${icon(s.ok ? 'check' : 'close')}</span><span><b>${s.what}</b>${s.detail ? `: ${s.detail}` : ''}</span></li>`)}</ul>
+      ${r.tips.map(t => html`<p>${t}</p>`)}</div>
+      <div class="form-actions"><button class="btn sm" type="button" data-action="check-save">${icon('download')}<span>Guardar el informe</span></button></div>`;
+  } catch (e) {
+    box.innerHTML = html`<p class="result" data-tone="deny">${failText(e)}</p>`;
+  } finally { el.disabled = false; }
+};
+actions['check-save'] = () => {
+  const r = S.lastCheck, q = r.equipo;
+  saveBlob(new Blob([[`Kliva ${S.version}, ${new Date().toLocaleString('es-UY')}`, `${q.marca} (${q.conexion}). ${[q.modelo, q.firmware].filter(Boolean).join(', ') || 'Sin leer'}. Puerto ${q.puerto}${q.segura ? ', HTTPS' : ''}.`, '',
+    ...r.steps.map(s => `${s.ok ? 'BIEN ' : 'FALLA'}  ${s.what}${s.detail ? `: ${s.detail}` : ''}`), ...(r.tips.length ? ['', ...r.tips] : []), ''].join('\r\n')], { type: 'text/plain' }), 'kliva-revision-de-equipo.txt');
+};
+
+actions['device-delete'] = async el => {
+  if (!confirmed(el, 'Tocá de nuevo para eliminar')) return;
+  await S.api.del(`/api/devices/${el.dataset.id}`);
+  await load('devices', 'doors', 'levels', 'people', 'overview', 'notices', 'companies');
+  sheet.close(); render(); toast('Equipo eliminado');
+};
+actions['device-resync'] = async el => { await S.api.post(`/api/devices/${el.dataset.id}/resync`); toast('Reenvío en marcha'); };
+forms.device = async (form, v) => {
+  const { id, brand, ...data } = deviceBody(form, v), body = { ...data, name: v.name, site_id: v.site_id };
+  if (id) await S.api.patch(`/api/devices/${id}`, { ...body, enabled: v.enabled });
+  else await S.api.post('/api/devices', { ...body, brand });
+  await load('devices', 'doors', 'overview', 'companies');
+  sheet.close(); render(); toast(id ? 'Cambios guardados' : brandBy(brand).connection === 'file' ? 'Reloj agregado: ya podés cargarle un archivo' : 'Equipo agregado: conectando');
+};
+
+async function loadMarks(input) {
+  const file = input.files[0], box = $('#test-result');
+  if (!file) return;
+  box.innerHTML = html`<p class="result">Leyendo ${file.name}…</p>`;
+  try {
+    const r = await S.api.post(`/api/devices/${input.dataset.id}/marcas`, { text: await file.text(), nombre: file.name });
+    box.innerHTML = html`<p class="result" data-tone="${r.unknown_total || r.errors_total ? 'warn' : 'pass'}">${count(r.added, 'marca nueva', 'marcas nuevas')} de ${r.total}.${r.repeated ? ` ${r.repeated} ya estaban.` : ''}${r.unknown_total
+      ? ` Estos legajos no están en Kliva: ${r.unknown.slice(0, 8).join(', ')}${r.unknown_total > 8 ? '…' : ''}. Dalos de alta y volvé a cargar el archivo.` : ''}${r.errors_total ? ` ${count(r.errors_total, 'línea no se entendió', 'líneas no se entendieron')}.` : ''}</p>`;
+    refreshSoon('feed', 'overview', 'presence');
+  } catch (e) { box.innerHTML = html`<p class="result" data-tone="deny">${failText(e)}</p>`; }
+  input.value = '';
+}
+document.addEventListener('change', e => {
+  const el = e.target, form = el.closest?.('form[data-form="device"]');
+  if (!form) return;
+  if (el.name === 'brand') deviceBrandChanged(form, el.value);
+  if (el.name === 'caller') form.elements.host.value = el.value;
+  if (el.name === 'secure' && form.elements.port && ['80', '443'].includes(form.elements.port.value)) form.elements.port.value = el.checked ? 443 : 80;
+  if (el.id === 'marcas-file') loadMarks(el);
+});
 
 // Arranque, menú, ingreso, instalación y lo que llega en vivo.
 // El menú: lo de todos los días arriba; lo de la empresa (equipos, conexiones y sus ajustes) abajo; y aparte, solo para quien instala
@@ -4546,6 +4734,7 @@ function handleLive(type, data) {
       o.today[key]++;
       if (data.ts - o.hours.at(-1).t < 3600_000) o.hours.at(-1)[key]++; else refreshSoon('overview');
     } else if (ALERT_KINDS.includes(data.kind)) { o.today.alerts++; refreshSoon('notices'); }
+    if (data.kind === 'access_granted' && data.person_id) refreshToday();
     if (data.door_id && data.kind === 'access_granted') S.lastPass[data.door_id] = { name: data.person_name, at: Date.now() };
     if (data.door_id && (data.kind === 'door_forced' || data.kind === 'door_held')) S.doorAlert[data.door_id] = data.kind;
 
@@ -4662,7 +4851,8 @@ function drawSetup() {
         <span><strong>En una base PostgreSQL</strong><small>Un servidor de la empresa o una base en la nube. Los datos quedan donde la empresa decida.</small></span></label>
       <label class="field" id="pg-url" ${pg ? '' : raw('hidden')}><span>Dirección de la base</span>
         <input type="text" name="url" class="mono" value="${W.url}" placeholder="postgres://usuario:clave@servidor:5432/kliva" autocomplete="off" spellcheck="false">
-        <small>Si la base está en la nube, agregá ?sslmode=require al final. La conexión se prueba al continuar.</small></label>`
+        <small>Si la base está en la nube, agregá ?sslmode=require al final. La conexión se prueba al continuar.</small></label>
+      <button class="btn sm" type="button" data-action="setup-restore">Ya usaba Kliva en otra computadora</button>`
     : W.step === 2 ? html`<h1>La empresa y su administrador</h1>
       <p class="muted">El administrador es quien después agrega equipos, personas y operadores.</p>
       <label class="field"><span>Nombre de la empresa</span><input type="text" name="org" value="${W.org}" required autofocus></label>
@@ -4680,6 +4870,21 @@ function drawSetup() {
       ${W.preview ? html`<button class="btn" type="button" data-action="setup-exit">Salir del asistente</button>` : ''}
       <button class="btn pri push" type="submit">${W.step === 3 ? 'Terminar la instalación' : 'Continuar'}</button></div></form></div>`;
 }
+actions['setup-restore'] = () => {
+  $('#root').innerHTML = html`<div class="gate"><form class="gate-card form" data-form="setup-restore">${brand('Kliva', 'Primera instalación')}<h1>Seguir con una copia</h1>
+    <p class="muted">Kliva arranca con las personas, los equipos, los horarios y los usuarios que tenía el día de la copia.</p>
+    <label class="field"><span>Carpeta de la copia</span><input type="text" name="dir" class="mono" placeholder="${S.system === 'win32' ? 'D:\\Copias Kliva' : '/Volumes/Pendrive/Kliva'}" autocomplete="off" spellcheck="false" required autofocus>
+      <small>La de la segunda copia, conectada a esta computadora.</small></label>
+    <p class="form-error" role="alert"></p>
+    <div class="form-actions"><button class="btn" type="button" data-action="setup-again">Atrás</button><button class="btn pri push" type="submit">Traer mis datos</button></div></form></div>`;
+};
+actions['setup-again'] = () => drawSetup();
+forms['setup-restore'] = async (_form, v) => {
+  if (W.preview) throw new Error('En la demostración no se trae ninguna copia');
+  await S.api.post('/api/setup/restore', { dir: v.dir });
+  showLogin();
+  toast('Listo. Entrá con tu correo y tu contraseña de siempre');
+};
 actions['setup-back'] = () => { W.step--; drawSetup(); };
 actions['setup-exit'] = () => { shell(); route(); };
 actions['wizard-preview'] = () => showSetup(true);
@@ -4711,13 +4916,14 @@ async function enter() {
   }
   try { S.vista = JSON.parse(saved.get('kliva.vista') || '{}'); } catch { S.vista = {}; }
   fixVista();
-  await load('overview', 'sites', 'devices', 'doors', 'levels', 'people', 'feed', 'notices', 'places', 'schedules', 'presence');
+  await load('overview', 'sites', 'devices', 'doors', 'levels', 'people', 'feed', 'notices', 'places', 'schedules', 'presence', 'today');
   S.planoSite = saved.get('kliva.plano.site');
   shell();
   await route();
   S.stop?.();
   S.stop = S.api.stream(onLive);
   avisarNuevo();
+  refreshToday(300_000);
 }
 
 async function boot() {
@@ -4812,14 +5018,6 @@ document.addEventListener('change', async e => {
   if (el.dataset.redraw) redrawForCompany(el);
   if (el.name === 'sheet' && el.form?.dataset.form === 'import') importPreview(el);
   if (el.form?.dataset.muestra != null) marcasMuestra(el.form);
-  if (el.name === 'brand') {
-    const b = S.brands.find(x => x.brand === el.value);
-    if (b && el.form) {
-      el.form.elements.port.value = b.defaultPort;
-      el.form.elements.username.value = b.defaultUser ?? 'admin';
-      const hint = $('#brand-hint'); if (hint) hint.textContent = brandHint(b);
-    }
-  }
   if (el.id === 'idle-hours') {
     try { await S.api.post('/api/security', { idle_hours: Number(el.value) }); S.security.idle_hours = Number(el.value); toast('Guardado'); }
     catch (error) { toast(failText(error), 'deny'); }
