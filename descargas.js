@@ -50,7 +50,7 @@
       celular: { es: 'En el iPhone, Olumi está en el App Store. En Android, abrí la versión web y tocá «Instalar aplicación».', en: 'On iPhone, Olumi is on the App Store. On Android, open the web version and tap “Install app”.', pt: 'No iPhone, o Olumi está na App Store. No Android, abra a versão web e toque em “Instalar aplicativo”.' },
     },
     ondi: {
-      nombre: 'Ondi', icono: '/ondi/icono.svg', version: '0.2.1', pagina: '/ondi/#descargas', web: '/ondi/app/',
+      nombre: 'Ondi', icono: '/ondi/icono.svg?v=2', version: '0.2.1', pagina: '/ondi/#descargas', web: '/ondi/app/',
       que: { es: 'Monitoreo de cámaras, switches y Wi-Fi', en: 'Monitoring for cameras, switches and Wi-Fi', pt: 'Monitoramento de câmeras, switches e Wi-Fi' },
       archivos: [
         { so: 'win', tipo: 'instalador', url: GH + 'ondi-escritorio/Ondi-Instalador-Windows.exe', mb: 84.2 },
@@ -105,7 +105,7 @@
       celular: { es: 'Para medir el wifi caminando hace falta la compu. En el teléfono o la tablet podés dibujar el plano y ver lo predicho en el navegador.', en: 'Measuring Wi-Fi while walking needs a computer. On a phone or tablet you can draw the plan and see the prediction in the browser.', pt: 'Para medir o Wi-Fi caminhando é preciso o computador. No celular ou tablet você pode desenhar a planta e ver a previsão no navegador.' },
     },
     integrador: {
-      nombre: 'Ondi Integrador', icono: '/ondi/icono.svg', version: '1.3.0', verJson: INT + 'version.json', sumas: INT + 'sha256.txt', pagina: '/ondi/integrador/',
+      nombre: 'Ondi Integrador', icono: '/ondi/icono.svg?v=2', version: '1.3.0', verJson: INT + 'version.json', sumas: INT + 'sha256.txt', pagina: '/ondi/integrador/',
       que: { es: 'Revisa los equipos del cliente y reporta a Ondi', en: 'Checks the customer’s devices and reports to Ondi', pt: 'Verifica os equipamentos do cliente e reporta ao Ondi' },
       archivos: [
         { so: 'win', tipo: 'prog', url: INT + 'ondi-integrador.exe', mb: 6.6 },
