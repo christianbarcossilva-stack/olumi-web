@@ -1,7 +1,8 @@
 Ondi Integrador para Mac (Unity Tech)
 
 Revisa los equipos del cliente que cargaste en Ondi y reporta su estado. Solo sale por HTTPS (443) hacia Ondi:
-no abre puertos, no recibe órdenes y no guarda contraseñas. Anda en Mac con chip Apple y con Intel (macOS 11 o más nuevo).
+no recibe órdenes, no guarda contraseñas y no abre puertos (salvo que se cargue una central de incendio que avisa
+por DC-09: ahí escucha en un puerto, solo para la red del cliente). Anda en Mac con chip Apple y con Intel (macOS 11 o más nuevo).
 
 Instalar
 1. En Ondi: Cliente → Integraciones → Conectar el integrador. Copiá el código (8 letras y números).

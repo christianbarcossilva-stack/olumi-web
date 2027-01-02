@@ -213,28 +213,32 @@ async function procesar(db: Db, org: string, sid: string, marca: string, equipos
 }
 
 // avisos por email y WhatsApp: se mandan a n8n (webhook guardado en ondi_config, clave 'webhook_avisos'), que reparte
-async function avisarPendientes(db: Db) {
+async function avisarPendientes(db: Db, soloAlarma = false) {
   const { data: cfg } = await db.from('ondi_config').select('k,v').in('k', ['webhook_avisos']);
   const hook = ((cfg || []).find((r: any) => r.k === 'webhook_avisos') || {}).v || '';
-  const { data: pend } = await db.from('ondi_alertas').select('id,org_id,site_id,equipo,modelo,ip,desde,avisos').in('estado', ['nueva', 'notificada']).is('avisada', null).limit(200);
+  const { data: pend } = await db.from('ondi_alertas').select('id,uid,org_id,site_id,equipo,tipo,modelo,ip,desde,avisos').in('estado', ['nueva', 'notificada']).is('avisada', null).limit(200);
   let n = 0;
   for (const a of pend || []) {
     const { data: aj } = await db.from('ondi_ajustes').select('data').eq('org_id', a.org_id).maybeSingle();
     const av = (aj && aj.data && aj.data.avisos) || {}, ev = av.eventos || { caido: true }, espera = Number(av.espera || 5);
-    if (Date.now() - new Date(a.desde).getTime() < espera * 60000) continue;
+    const inc = a.tipo === 'incendio', alarma = inc && /:alarma$/.test(a.uid); // una alarma de incendio se avisa en el momento; lo de las centrales se avisa aunque los avisos de caídas estén apagados
+    if (soloAlarma && !alarma) continue;
+    if (!alarma && Date.now() - new Date(a.desde).getTime() < espera * 60000) continue;
     const now = new Date().toISOString();
-    if (ev.caido === false) { await db.from('ondi_alertas').update({ avisada: now, avisos: [...(a.avisos || []), { at: now, nota: 'Los avisos de caídas están apagados.' }] }).eq('id', a.id); continue; }
+    if (!inc && ev.caido === false) { await db.from('ondi_alertas').update({ avisada: now, avisos: [...(a.avisos || []), { at: now, nota: 'Los avisos de caídas están apagados.' }] }).eq('id', a.id); continue; }
     const [{ data: s }, { data: cts }] = await Promise.all([db.from('ondi_sites').select('name').eq('org_id', a.org_id).eq('id', a.site_id).maybeSingle(),
       db.from('ondi_contactos').select('nombre,email,whatsapp').eq('org_id', a.org_id).eq('site_id', a.site_id).eq('avisar', true)]);
     const emails = [...new Set([...(av.emails || []), ...(cts || []).map((c: any) => c.email).filter(Boolean)])];
     const whatsapp = [...new Set([...(av.whatsapp || []), ...(cts || []).map((c: any) => String(c.whatsapp || '').replace(/\D/g, '')).filter(Boolean)])];
-    const cliente = s ? s.name : a.site_id, texto = `Ondi · ${cliente}: ${a.equipo}${a.modelo ? ' (' + a.modelo + ')' : ''} está caído desde las ${new Date(a.desde).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Montevideo' })}.`;
+    const cliente = s ? s.name : a.site_id, hora = new Date(a.desde).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Montevideo' }),
+      texto = inc ? `Ondi · ${cliente}: ${a.equipo}, desde las ${hora}. Este aviso no reemplaza a la central ni a la receptora de alarmas: confirmá en el lugar y, si hay fuego, llamá al 911.`
+        : `Ondi · ${cliente}: ${a.equipo}${a.modelo ? ' (' + a.modelo + ')' : ''} está caído desde las ${hora}.`;
     let reg: any = { at: now, emails: emails.length, whatsapp: whatsapp.length };
     if (!emails.length && !whatsapp.length) reg.nota = 'No hay a quién avisar: cargá contactos en el cliente o en Ajustes → Avisos.';
     else if (!hook) reg.nota = 'El envío por email y WhatsApp todavía no está conectado (falta el flujo de n8n).';
-    else { const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'caido', cliente, equipo: a.equipo, modelo: a.modelo, ip: a.ip, desde: a.desde, texto, emails, whatsapp, alerta: a.id }) }).catch(() => null);
-      reg.ok = !!(r && r.ok); if (!reg.ok) reg.nota = 'n8n no respondió.'; }
-    await db.from('ondi_alertas').update({ avisada: now, avisos: [...(a.avisos || []), reg] }).eq('id', a.id); n++;
+    else { const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: inc ? 'incendio' : 'caido', cliente, equipo: a.equipo, modelo: a.modelo, ip: a.ip, desde: a.desde, texto, emails, whatsapp, alerta: a.id }) }).catch(() => null);
+      reg.ok = !!(r && r.ok); if (!reg.ok) { reg.nota = 'n8n no respondió.'; if (alarma && (a.avisos || []).length < 5) reg.repite = true; } }
+    await db.from('ondi_alertas').update({ avisada: reg.repite ? null : now, avisos: [...(a.avisos || []), reg] }).eq('id', a.id); n++;
   }
   return n;
 }
@@ -261,10 +265,10 @@ Deno.serve(async (req) => {
   const db = createClient(url, SERVICE_KEY);
 
   // revisión automática (pg_cron): no hay usuario, se valida con la clave interna guardada en ondi_config
-  if (body.accion === 'revisar') {
+  if (body.accion === 'revisar' || body.accion === 'avisar') {
     const { data: c } = await db.from('ondi_config').select('v').eq('k', 'cron').maybeSingle();
     if (!c || !c.v || req.headers.get('x-ondi-cron') !== c.v) return json({ error: 'No autorizado.' }, 401);
-    return json(await revisar(db));
+    return json(body.accion === 'avisar' ? { ok: true, avisos: await avisarPendientes(db, true) } : await revisar(db));
   }
 
   const userDb = createClient(url, ANON_KEY, { global: { headers: { Authorization: req.headers.get('Authorization') || '' } } });
