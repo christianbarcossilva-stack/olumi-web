@@ -490,10 +490,10 @@ button.row:hover { background: var(--surface-2); }
 .sheet, .palette { position: fixed; inset: 0; z-index: 20; display: flex; -webkit-transform: translateZ(0); transform: translateZ(0); }
 .sheet { justify-content: flex-end; padding: 14px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 14px; }
 .backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .42); }
-.sheet-panel { position: relative; width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; }
+.sheet-panel { position: relative; width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; overflow: clip; }
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px 22px; border-bottom: 1px solid var(--line); }
 .sheet-head h2 { flex: 1 1 auto; min-width: 0; font-size: 22px; overflow-wrap: anywhere; }
-.sheet-body { flex: 1 1 auto; overflow-y: auto; padding: 20px 22px 28px; display: flex; flex-direction: column; gap: 18px; }
+.sheet-body { position: relative; flex: 1 1 auto; overflow-y: auto; padding: 20px 22px 28px; display: flex; flex-direction: column; gap: 18px; }
 .sheet-body h3 { margin-top: 4px; }
 .photo { display: flex; align-items: center; gap: 14px; }
 .checks { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
@@ -509,7 +509,7 @@ button.row:hover { background: var(--surface-2); }
 .today-row span { color: var(--muted); }
 @media (max-width: 520px) { .today-row { grid-template-columns: 1fr; } }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pick label { display: block; padding: 11px 13px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.pick label { position: relative; display: block; padding: 11px 13px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .pick label:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 75%, transparent); }
 .pick input { position: absolute; opacity: 0; }
 .pick strong { display: block; font-weight: 600; }
