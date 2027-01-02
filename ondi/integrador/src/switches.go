@@ -5,6 +5,7 @@ package main
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -37,6 +38,7 @@ const (
 	oFdbPort    = "1.3.6.1.2.1.17.4.3.1.2"     // dot1dTpFdbPort: MAC → puerto del bridge
 	oQFdbPort   = "1.3.6.1.2.1.17.7.1.2.2.1.2" // dot1qTpFdbPort: VLAN + MAC → puerto del bridge
 	oArpMAC     = "1.3.6.1.2.1.4.22.1.2"       // ipNetToMediaPhysAddress: ifIndex.IP → MAC
+	oArpNueva   = "1.3.6.1.2.1.4.35.1.4"       // ipNetToPhysicalPhysAddress
 	oLldpLocId  = "1.0.8802.1.1.2.1.3.7.1.3"
 	oLldpLocDsc = "1.0.8802.1.1.2.1.3.7.1.4"
 	oLldpRem    = "1.0.8802.1.1.2.1.4.1.1" // .7 puerto, .8 descripción del puerto, .9 nombre, .10 descripción
@@ -45,6 +47,11 @@ const (
 	oPoeDet     = "1.3.6.1.2.1.105.1.1.1.6"    // pethPsePortDetectionStatus: 3 = entregando
 	oPvid       = "1.3.6.1.2.1.17.7.1.4.5.1.1" // dot1qPvid: puerto del bridge → VLAN sin etiqueta
 	oVlanNombre = "1.3.6.1.2.1.17.7.1.4.3.1.1" // dot1qVlanStaticName
+	// Cisco IOS no usa las de arriba: la VLAN de cada boca y sus nombres van por tablas propias, y la tabla de MAC
+	// se pide VLAN por VLAN con la comunidad «comunidad@vlan»
+	oVmVlan    = "1.3.6.1.4.1.9.9.68.1.2.2.1.2" // vmVlan: ifIndex → VLAN de acceso
+	oVtpEstado = "1.3.6.1.4.1.9.9.46.1.3.1.1.2" // vtpVlanState: dominio.VLAN → 1 = andando
+	oVtpNombre = "1.3.6.1.4.1.9.9.46.1.3.1.1.4" // vtpVlanName
 )
 
 type Vecino struct {
@@ -150,10 +157,26 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 			}
 		}
 	}
-	col(oIfDescr, func(i int, v Valor) { get(i).Descr = v.Texto() })
-	col(oIfType, func(i int, v Valor) { get(i).Tipo = int(v.Num) })
-	col(oIfAdmin, func(i int, v Valor) { get(i).Adm = int(v.Num) })
-	col(oIfOper, func(i int, v Valor) { get(i).Op = int(v.Num) })
+	// si deja de contestar en lo básico, la lectura no sirve: con media lista, Ondi borraría las bocas que faltan
+	basico := func(oid string, f func(i int, v Valor)) {
+		vbs, err := s.Walk(oid, tope)
+		if err == errSinRespuesta {
+			r.OK = false
+		}
+		for _, v := range vbs {
+			if x := resto(v.OID, oid); len(x) == 1 {
+				f(int(x[0]), v.Val)
+			}
+		}
+	}
+	basico(oIfDescr, func(i int, v Valor) { get(i).Descr = v.Texto() })
+	basico(oIfType, func(i int, v Valor) { get(i).Tipo = int(v.Num) })
+	basico(oIfAdmin, func(i int, v Valor) { get(i).Adm = int(v.Num) })
+	basico(oIfOper, func(i int, v Valor) { get(i).Op = int(v.Num) })
+	if !r.OK {
+		r.Error = "dejó de responder por SNMP a mitad de la lectura"
+		return r
+	}
 	col(oIfSpeed, func(i int, v Valor) { get(i).Vel = int64(v.Num / 1e6) })
 	col(oIfCambio, func(i int, v Valor) {
 		if up > 0 && v.Num > 0 && v.Num <= up {
@@ -181,7 +204,13 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 	}
 
 	// PoE: el índice es grupo.puerto; en casi todos los equipos de un solo grupo el puerto es el número del puerto físico
-	fis := fisicos(P)
+	// (la boca de administración no cuenta: en un Cisco es la primera por ifIndex y correría a todas las demás)
+	var fis []*Puerto
+	for _, p := range fisicos(P) {
+		if !reAdmin.MatchString(strings.TrimSpace(p.Nombre)) && !reAdmin.MatchString(strings.TrimSpace(p.Descr)) {
+			fis = append(fis, p)
+		}
+	}
 	col2 := func(oid string, f func(x OID, v Valor)) {
 		vbs, _ := s.Walk(oid, tope)
 		for _, v := range vbs {
@@ -196,31 +225,40 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 	})
 
 	// vecinos por LLDP: el número de puerto local se cruza con el nombre del puerto (o es el ifIndex)
-	loc := map[int]string{}
-	col2(oLldpLocId, func(x OID, v Valor) {
+	// el identificador puede ser el nombre, la MAC de la boca o un número suelto: si no dice nada, vale la descripción
+	loc := map[int][]string{}
+	for _, oid := range []string{oLldpLocId, oLldpLocDsc} {
+		col2(oid, func(x OID, v Valor) {
+			if len(x) == 1 {
+				loc[int(x[0])] = append(loc[int(x[0])], v.Texto())
+			}
+		})
+	}
+	bp := map[int]int{} // puerto del bridge → ifIndex
+	col2(oBasePortIf, func(x OID, v Valor) {
 		if len(x) == 1 {
-			loc[int(x[0])] = v.Texto()
-		}
-	})
-	col2(oLldpLocDsc, func(x OID, v Valor) {
-		if len(x) == 1 && loc[int(x[0])] == "" {
-			loc[int(x[0])] = v.Texto()
+			bp[int(x[0])] = int(v.Num)
 		}
 	})
 	porNombre := map[string]int{}
-	for _, p := range P {
-		for _, n := range []string{p.Nombre, p.Descr, p.Alias} {
-			if n != "" {
-				porNombre[strings.ToLower(n)] = p.I
+	for _, de := range []func(p *Puerto) string{func(p *Puerto) string { return p.Nombre }, func(p *Puerto) string { return p.Descr }, func(p *Puerto) string { return p.Alias }} {
+		for _, i := range indices(P) { // el nombre manda sobre la descripción, y esta sobre la etiqueta que puso una persona
+			if n := strings.ToLower(de(P[i])); n != "" && porNombre[n] == 0 {
+				porNombre[n] = i
 			}
 		}
 	}
 	ifDeLocal := func(n int) int {
-		if i, ok := porNombre[strings.ToLower(loc[n])]; ok {
-			return i
+		for _, t := range loc[n] {
+			if i := porNombre[strings.ToLower(t)]; i > 0 {
+				return i
+			}
 		}
 		if P[n] != nil {
 			return n
+		}
+		if P[bp[n]] != nil {
+			return bp[n]
 		}
 		return 0
 	}
@@ -297,13 +335,7 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 		}
 	}
 
-	// MAC por puerto: puerto del bridge → ifIndex
-	bp := map[int]int{}
-	col2(oBasePortIf, func(x OID, v Valor) {
-		if len(x) == 1 {
-			bp[int(x[0])] = int(v.Num)
-		}
-	})
+	// VLAN y MAC de cada boca
 	nombres := map[int]string{}
 	col2(oVlanNombre, func(x OID, v Valor) {
 		if len(x) == 1 {
@@ -348,6 +380,9 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 			}
 		})
 	}
+	if strings.HasPrefix(r.Sys["oid"], "1.3.6.1.4.1.9.") {
+		leerCisco(s, col2, P, vistas)
+	}
 	for i, ms := range vistas {
 		l := make([]string, 0, len(ms))
 		for m := range ms {
@@ -374,6 +409,17 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 			}
 		}
 	})
+
+	if len(r.ARP) == 0 { // los que solo traen la tabla nueva: ifIndex.1.4.IP (1 = IPv4) → MAC
+		col2(oArpNueva, func(x OID, v Valor) {
+			if m := mac(v.Bytes); len(x) == 7 && x[1] == 1 && x[2] == 4 && m != "" && m != "ff:ff:ff:ff:ff:ff" && len(r.ARP) < 4000 {
+				if r.ARP == nil {
+					r.ARP = map[string]string{}
+				}
+				r.ARP[m] = fmt.Sprintf("%d.%d.%d.%d", x[3], x[4], x[5], x[6])
+			}
+		})
+	}
 
 	// tráfico y errores: diferencia con la lectura anterior (los contadores de 32 bits dan la vuelta)
 	previoSWmu.Lock()
@@ -423,6 +469,84 @@ func leerSwitch(e Equipo, comunidad string) (r LecturaSW) {
 		r.Puertos = r.Puertos[:600]
 	}
 	return r
+}
+
+// bocas de administración: Cisco (Fa0, Gi0/0, Mgmt0), CBS y Catalyst 1300 (oob), y las que dicen «mgmt»
+var reAdmin = regexp.MustCompile(`(?i)^(fa(stethernet)?0|gi(gabitethernet)?0/0|oob|mgmt\S*|management.*)$`)
+
+func indices(P map[int]*Puerto) []int {
+	l := make([]int, 0, len(P))
+	for i := range P {
+		l = append(l, i)
+	}
+	sort.Ints(l)
+	return l
+}
+
+const vlanMax = 64 // hasta cuántas VLAN de un Cisco se recorren una por una
+
+// Cisco IOS (2960, 3560, 3750, 9200…): con la comunidad sola contesta nada más que las MAC de la VLAN 1
+func leerCisco(s *SNMP, col2 func(string, func(OID, Valor)), P map[int]*Puerto, vistas map[int]map[string]bool) {
+	est, nombres := map[int]int{}, map[int]string{}
+	col2(oVtpEstado, func(x OID, v Valor) {
+		if len(x) == 2 {
+			est[int(x[1])] = int(v.Num)
+		}
+	})
+	if len(est) == 0 {
+		return // no es IOS (un CBS o un Catalyst 1300 contestan como cualquier otro)
+	}
+	col2(oVtpNombre, func(x OID, v Valor) {
+		if len(x) == 2 {
+			nombres[int(x[1])] = v.Texto()
+		}
+	})
+	usada := map[int]bool{}
+	col2(oVmVlan, func(x OID, v Valor) {
+		if len(x) == 1 && P[int(x[0])] != nil && v.Num > 0 && v.Num < 4095 {
+			p := P[int(x[0])]
+			p.VLAN, p.VLANn = int(v.Num), nombres[int(v.Num)]
+			usada[p.VLAN] = true
+		}
+	})
+	var vl []int
+	for n, e := range est {
+		if e == 1 && (n < 1002 || n > 1005) { // esas cuatro están siempre y no se usan
+			vl = append(vl, n)
+		}
+	}
+	sort.Slice(vl, func(a, b int) bool { // primero las que tienen bocas asignadas
+		if usada[vl[a]] != usada[vl[b]] {
+			return usada[vl[a]]
+		}
+		return vl[a] < vl[b]
+	})
+	for _, n := range vl[:min(len(vl), vlanMax)] {
+		// en otra conexión: a una VLAN sin tabla, IOS no le contesta, y eso no quiere decir que el equipo se cayó
+		q := &SNMP{IP: s.IP, Comunidad: fmt.Sprintf("%s@%d", s.Comunidad, n), Timeout: time.Second, Puerto: s.Puerto, fallas: 1}
+		base, _ := q.Walk(oBasePortIf, 5000) // el número de puerto del bridge cambia en cada VLAN
+		de := map[int]int{}
+		for _, v := range base {
+			if x := resto(v.OID, oBasePortIf); len(x) == 1 {
+				de[int(x[0])] = int(v.Val.Num)
+			}
+		}
+		if len(de) > 0 {
+			fdb, _ := q.Walk(oFdbPort, 5000)
+			for _, v := range fdb {
+				x, i := resto(v.OID, oFdbPort), de[int(v.Val.Num)]
+				if len(x) != 6 || P[i] == nil {
+					continue
+				}
+				if vistas[i] == nil {
+					vistas[i] = map[string]bool{}
+				}
+				vistas[i][fmt.Sprintf("%02x:%02x:%02x:%02x:%02x:%02x", x[0], x[1], x[2], x[3], x[4], x[5])] = true
+			}
+		}
+		s.pedidos += q.pedidos
+		q.Cerrar()
+	}
 }
 
 func fisicos(P map[int]*Puerto) []*Puerto {

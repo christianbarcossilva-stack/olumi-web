@@ -23,6 +23,8 @@ type agente struct {
 	pedidos   int
 	maxRep    int // si no es 0, pedir más repeticiones que esto devuelve «tooBig» (como un equipo de paquete chico)
 	mudo      bool
+	mudoTras  int                         // deja de contestar después de estos pedidos
+	vlans     map[string]map[string]Valor // «comunidad@vlan» de un Cisco: su propia tabla
 }
 
 func nuevoAgente(t *testing.T, comunidad string) *agente {
@@ -55,12 +57,16 @@ func (a *agente) atender() {
 			return
 		}
 		m, err := leerMensaje(buf[:n])
+		if err == nil && a.vlans[m.comunidad] != nil {
+			a.enVLAN(m, ra)
+			continue
+		}
 		if err != nil || m.comunidad != a.comunidad {
 			continue // como un equipo real: con la comunidad equivocada no contesta
 		}
 		a.mu.Lock()
 		a.pedidos++
-		if a.mudo {
+		if a.mudo || a.mudoTras > 0 && a.pedidos > a.mudoTras {
 			a.mu.Unlock()
 			continue
 		}
@@ -103,6 +109,23 @@ func (a *agente) atender() {
 		a.mu.Unlock()
 		a.conn.WriteToUDP(armarPDU(m.comunidad, pduResp, m.id, 0, 0, oids, vals), ra)
 	}
+}
+
+// lo que un Cisco IOS contesta a «comunidad@vlan»: las tablas del bridge de esa VLAN
+func (a *agente) enVLAN(m mensaje, ra *net.UDPAddr) {
+	b := &agente{datos: map[string]Valor{}}
+	for k, v := range a.vlans[m.comunidad] {
+		b.poner(k, v)
+	}
+	var oids []OID
+	var vals []Valor
+	for _, o := range b.orden {
+		if cmpOID(o, m.vbs[0].OID) > 0 {
+			oids, vals = append(oids, o), append(vals, b.datos[o.String()])
+		}
+	}
+	oids, vals = append(oids, m.vbs[0].OID), append(vals, Valor{Tipo: 0x82})
+	a.conn.WriteToUDP(armarPDU(m.comunidad, pduResp, m.id, 0, 0, oids, vals), ra)
 }
 
 func num(t byte, n uint64) Valor { return Valor{Tipo: t, Num: n} }
@@ -404,5 +427,78 @@ func TestPaqueteChicoYCaida(t *testing.T) {
 	}
 	if d := time.Since(t0); d > time.Second {
 		t.Errorf("un equipo caído frenó la lectura %v (tendría que cortar a los dos pedidos)", d)
+	}
+}
+
+// un Cisco IOS: la boca de administración primero, las VLAN por tablas propias, las MAC con «comunidad@vlan»,
+// y el vecino con un número de puerto local que no es el ifIndex
+func TestCiscoIOS(t *testing.T) {
+	a := nuevoAgente(t, "c")
+	defer a.conn.Close()
+	viejo := puertoSNMP
+	puertoSNMP = a.puerto()
+	defer func() { puertoSNMP = viejo }()
+	a.poner(oSysDescr, txt("Cisco IOS Software, C2960X Software"))
+	a.poner(oSysObject, Valor{Tipo: 0x06, OID: parseOID("1.3.6.1.4.1.9.1.1208")})
+	a.poner(oSysName, txt("SW-IOS"))
+	for i, n := range map[int]string{1: "FastEthernet0", 10101: "GigabitEthernet1/0/1", 10102: "GigabitEthernet1/0/2", 10103: "GigabitEthernet1/0/3"} {
+		a.poner(fmt.Sprint(oIfDescr, ".", i), txt(n))
+		a.poner(fmt.Sprint(oIfType, ".", i), num(0x02, 6))
+		a.poner(fmt.Sprint(oIfOper, ".", i), num(0x02, 1))
+	}
+	a.poner(oIfAlias+".10103", txt("GigabitEthernet1/0/1")) // una etiqueta igual al nombre de otra boca no confunde
+	for k, d := range []uint64{3, 2, 3} {
+		a.poner(fmt.Sprint(oPoeDet, ".1.", k+1), num(0x02, d))
+	}
+	a.poner(oLldpLocId+".7", Valor{Tipo: 0x04, Bytes: []byte{0, 1, 2, 3, 4, 5}})
+	a.poner(oLldpLocDsc+".7", txt("GigabitEthernet1/0/1"))
+	a.poner(oLldpRem+".9.0.7.1", txt("SW-VECINO"))
+	for v, e := range map[int]uint64{1: 1, 20: 1, 30: 2, 1002: 1} {
+		a.poner(fmt.Sprint(oVtpEstado, ".1.", v), num(0x02, e))
+	}
+	a.poner(oVtpNombre+".1.20", txt("CAMARAS"))
+	a.poner(oVmVlan+".10102", num(0x02, 20))
+	a.poner(oBasePortIf+".1", num(0x02, 10101))
+	a.poner(oFdbPort+".0.1.2.3.4.5", num(0x02, 1)) // VLAN 1
+	a.poner(oArpNueva+".20.1.4.10.0.20.15", Valor{Tipo: 0x04, Bytes: []byte{0xbc, 0xad, 0x28, 0x01, 0x02, 0x03}})
+	a.vlans = map[string]map[string]Valor{ // la 1 no contesta con @1, como algunos: queda lo de la comunidad sola
+		"c@20": {oBasePortIf + ".1": num(0x02, 10102), oFdbPort + ".188.173.40.1.2.3": num(0x02, 1)},
+	}
+	r := leerSwitch(Equipo{ID: "ios", IP: "127.0.0.1"}, "c")
+	if !r.OK {
+		t.Fatal(r.Error)
+	}
+	if r.ARP["bc:ad:28:01:02:03"] != "10.0.20.15" {
+		t.Errorf("ARP por la tabla nueva: %v", r.ARP)
+	}
+	P := map[int]Puerto{}
+	for _, p := range r.Puertos {
+		P[p.I] = p
+	}
+	if P[1].PoE != nil || P[10101].PoE == nil || !*P[10101].PoE || *P[10102].PoE || !*P[10103].PoE {
+		t.Errorf("PoE corrido: %v %v %v %v", P[1].PoE, P[10101].PoE, P[10102].PoE, P[10103].PoE)
+	}
+	if len(P[10101].Vec) != 1 || P[10101].Vec[0].Nombre != "SW-VECINO" {
+		t.Errorf("vecino: %+v", P[10101].Vec)
+	}
+	if P[10102].VLAN != 20 || P[10102].VLANn != "CAMARAS" {
+		t.Errorf("VLAN: %d %q", P[10102].VLAN, P[10102].VLANn)
+	}
+	if P[10101].NMacs != 1 || P[10102].NMacs != 1 || P[10102].MACs[0] != "bc:ad:28:01:02:03" {
+		t.Errorf("MAC: %v %v", P[10101].MACs, P[10102].MACs)
+	}
+}
+
+// si el switch deja de contestar a mitad de camino, la lectura se da por mala (con media lista se borraban bocas en Ondi)
+func TestCorteAMitad(t *testing.T) {
+	a := nuevoAgente(t, "c")
+	defer a.conn.Close()
+	viejo := puertoSNMP
+	puertoSNMP = a.puerto()
+	defer func() { puertoSNMP = viejo }()
+	switchDePrueba(a, 1000)
+	a.mudoTras = 1
+	if r := leerSwitch(Equipo{ID: "corte", IP: "127.0.0.1"}, "c"); r.OK || r.Error == "" || len(r.Puertos) > 0 {
+		t.Errorf("tendría que dar error: ok=%v %q %d bocas", r.OK, r.Error, len(r.Puertos))
 	}
 }
