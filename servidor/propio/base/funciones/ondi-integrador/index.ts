@@ -6,6 +6,7 @@
 //   { accion: 'reporte', estados, cola } + Bearer    → estado de cada equipo; abre y cierra alertas como ondi-unifi
 //   { accion: 'puertos', equipos } + Bearer          → lectura SNMP de switches y routers (puertos, tráfico, vecinos, MAC) cada 5 minutos
 //   { accion: 'incendio', centrales, eventos, ajenas } + Bearer → centrales de incendio, solo lectura (ondi-1.7.sql). Nunca viaja una orden hacia la central
+//   { accion: 'energia', ups, cortes } + Bearer      → UPS y cortes de luz, solo lectura (ondi-1.8.sql)
 // Publicar: Supabase → Edge Functions → nombre "ondi-integrador", con Verify JWT apagado.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -23,6 +24,9 @@ async function equiposDe(o: string, s: string) {
 }
 // switches y routers se leen por SNMP salvo que lo apaguen en el equipo
 const conSNMP = (e: any) => ['switch', 'router'].includes(e.tipo) && !(e.data && e.data.snmp === false);
+// cómo se lee cada UPS: por SNMP (de fábrica) o por un contacto en un módulo de entradas; data.ups = false la deja solo con el ping
+const conUPS = (e: any) => { const u = e.data && e.data.ups; if (e.tipo !== 'ups' || u === false) return null; if (!u || u.via !== 'contacto') return { via: 'snmp', corte: 0 };
+  return { via: 'contacto', puerto: ent(u.puerto, 65535) || 502, unidad: ent(u.unidad, 255) ?? 1, fc: u.fc === 1 ? 1 : 2, dir: Math.max(0, ent(u.dir, 65535) || 0), corte: u.corte ? 1 : 0 }; };
 async function comunidadDe(o: string, s: string) {
   const { data } = await db.from('ondi_secretos').select('value').eq('org_id', o).eq('scope', s).eq('kind', 'snmp').maybeSingle();
   return data ? String(data.value || '') : '';
@@ -37,9 +41,15 @@ async function incendioDe(o: string, s: string) {
   const C = new Map((K || []).map((k: any) => [k.scope, k.value]));
   return { puerto: (L.find((x: any) => x.via === 'dc09') || { conf: {} }).conf.puerto || 0, centrales: L.map((x: any) => ({ ...x.conf, id: x.id, nombre: x.nombre, via: x.via, limpia: x.limpia || '', clave: C.get(s + '/' + x.id) || '' })) };
 }
-const firma = async (eqs: any[], com: string, inc: any) => (await sha(JSON.stringify([eqs.map((e) => [e.id, e.ip, e.puerto || 0, conSNMP(e)]), com, ...(inc && inc.centrales.length ? [inc] : [])]))).slice(0, 16);
+const firma = async (eqs: any[], com: string, inc: any) => (await sha(JSON.stringify([eqs.map((e) => [e.id, e.ip, e.puerto || 0, conSNMP(e)]), com, ...(inc && inc.centrales.length ? [inc] : []), ...eqs.map((e) => [e.id, conUPS(e)]).filter((x) => x[1])]))).slice(0, 16);
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : null; };
 const ent = (v: unknown, max = 2147483647) => { const x = n(v); return x == null ? null : Math.max(-1, Math.min(max, Math.round(x))); };
+
+// se avisa ya, sin esperar la vuelta de cada 5 minutos; si no sale, lo toma esa vuelta
+async function avisarYa() {
+  const { data: c } = await db.from('ondi_config').select('v').eq('k', 'cron').maybeSingle();
+  if (c && c.v) await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/ondi-unifi', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ondi-cron': c.v }, body: '{"accion":"avisar"}', signal: AbortSignal.timeout(15000) }).catch(() => null);
+}
 
 // la misma regla que ondi-unifi: cada caída abre una sola alerta; si vuelve antes del ticket, se cierra sola
 async function procesar(o: string, s: string, eqs: any[], estados: Map<string, any>) {
@@ -99,17 +109,23 @@ Deno.serve(async (req) => {
       if (b.ajenas && typeof b.ajenas === 'object') for (const [k, v] of Object.entries(b.ajenas).slice(0, 20)) if (/^[0-9A-F]{3,16}$/.test(k)) aj[k] = txt(v, 45);
       const { data: faltan, error } = await db.rpc('ondi_incendio_reporte', { i: it.id, centrales: C, eventos: E, ajenas: aj });
       if (error) throw error;
-      if (faltan) { // se avisa ya, sin esperar la vuelta de cada 5 minutos; si no sale, lo toma esa vuelta
-        const { data: c } = await db.from('ondi_config').select('v').eq('k', 'cron').maybeSingle();
-        if (c && c.v) await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/ondi-unifi', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ondi-cron': c.v }, body: '{"accion":"avisar"}', signal: AbortSignal.timeout(15000) }).catch(() => null);
-      }
+      if (faltan) await avisarYa();
+      return json({ ok: true });
+    }
+    if (b.accion === 'energia') {
+      const ult = (v: unknown) => { const t = Date.parse(String(v || '')); return t && t > Date.now() - 60 * 864e5 ? new Date(Math.min(t, Date.now())).toISOString() : null; }, obj = (x: any) => x && typeof x === 'object' && typeof x.id === 'string', val = (v: unknown, max: number) => { const x = v == null ? null : n(v); return x == null || x < 0 || x > max ? null : x; };
+      const ups = (Array.isArray(b.ups) ? b.ups.slice(0, 100) : []).filter(obj).map((x: any) => ({ id: x.id, ok: x.ok === true, error: txt(x.error, 200), estado: txt(x.estado, 10), texto: txt(x.texto), modelo: txt(x.modelo, 80), carga: val(x.carga, 100), minutos: val(x.minutos, 1e5), salida: val(x.salida, 300), entrada: val(x.entrada, 1000), desde: ult(x.desde), corte: ult(x.corte) }));
+      const cortes = (Array.isArray(b.cortes) ? b.cortes.slice(0, 500) : []).filter(obj).map((x: any) => ({ id: x.id, desde: ult(x.desde), hasta: ult(x.hasta) })).filter((x: any) => x.desde && x.hasta);
+      const { data: faltan, error } = await db.rpc('ondi_energia_reporte', { i: it.id, ups, cortes });
+      if (error) { if (['PGRST202', '42883'].includes(error.code)) return json({ ok: true, falta: true }); throw error; }   // todavía sin ondi-1.8.sql
+      if (faltan) await avisarYa();
       return json({ ok: true });
     }
     const [eqs, com, inc] = await Promise.all([equiposDe(it.org_id, it.site_id), comunidadDe(it.org_id, it.site_id), incendioDe(it.org_id, it.site_id)]), cfg = await firma(eqs, com, inc), now = new Date().toISOString();
 
     if (b.accion === 'config') {
       await db.from('ondi_integradores').update({ visto: now, ...quien }).eq('id', it.id);
-      return json({ equipos: eqs.map((e: any) => ({ id: e.id, nombre: e.nombre, ip: e.ip, puerto: e.puerto || 0, snmp: conSNMP(e) })), intervalo: 60, cfg,
+      return json({ equipos: eqs.map((e: any) => ({ id: e.id, nombre: e.nombre, ip: e.ip, puerto: e.puerto || 0, snmp: conSNMP(e), ups: conUPS(e) })), intervalo: 60, cfg,
         snmp: com ? { comunidad: com, intervalo: 300 } : null, incendio: inc });
     }
 

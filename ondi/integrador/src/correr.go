@@ -30,11 +30,12 @@ type Conf struct {
 }
 
 type Equipo struct {
-	ID     string `json:"id"`
-	Nombre string `json:"nombre"`
-	IP     string `json:"ip"`
-	Puerto int    `json:"puerto"`
-	SNMP   bool   `json:"snmp"` // switch o router: además se lee por SNMP
+	ID     string   `json:"id"`
+	Nombre string   `json:"nombre"`
+	IP     string   `json:"ip"`
+	Puerto int      `json:"puerto"`
+	SNMP   bool     `json:"snmp"` // switch o router: además se lee por SNMP
+	UPS    *ConfUPS `json:"ups"`  // además se mira cómo está la energía (ups.go)
 }
 
 // lectura por SNMP: la comunidad la manda Ondi y queda solo en memoria
@@ -176,9 +177,11 @@ func correr() {
 		cola      []Pendiente
 		sw        = &lectorSW{}
 		inc       = nuevoGestorInc() // centrales de incendio (incendio.go)
+		ups       = nuevoVigiaUPS()
 	)
 	go sw.correr()
 	go inc.correr()
+	go ups.correr()
 	b, _ := os.ReadFile(archivo("cola.json"))
 	json.Unmarshal(b, &cola)
 	for {
@@ -205,6 +208,7 @@ func correr() {
 				intervalo = r.Intervalo
 			}
 			sw.poner(c.Token, equipos, r.SNMP)
+			ups.poner(c.Token, equipos, r.SNMP)
 			if r.Incendio != nil { // si Ondi no la pudo leer, sigue con la que tiene
 				inc.poner(c.Token, *r.Incendio)
 			}

@@ -5,6 +5,7 @@ package main
 // Simulador de centrales de incendio para probar sin equipos (no va en los programas que se bajan):
 //   go run -tags simulador . simular contactos [PUERTO]      módulo de 8 entradas; se escribe «3 1» o «3 0» para mover la entrada 3
 //   go run -tags simulador . simular notifier [PUERTO]       pasarela MODBUS-GW; «L1D005 alarma|falla|supervision|normal», «panel 1», «central 0»
+//   go run -tags simulador . simular ups [IP:PUERTO] [apc]   una UPS por SNMP (comunidad «public»); «corte», «baja», «luz», «bypass», «callar», «hablar», «carga 35»
 //   go run -tags simulador . simular dc09 IP:PUERTO CUENTA [CLAVE]   una central que avisa; «E110 01 005», «R110 01 005», «FA005», «vida»
 
 import (
@@ -214,10 +215,118 @@ func simular(a []string) {
 				s.pon(3, d, map[string]uint16{"alarma": 1<<11 | 0x10, "supervision": 1<<11 | 0x40, "falla": 1 << 13}[f[1]]|1<<10)
 			}
 		}
+	case "ups":
+		s := nuevoSimUPS(arg(1, ":161"), arg(2, "") == "apc")
+		fmt.Println("UPS en", s.c.LocalAddr(), "· comunidad public")
+		for in.Scan() {
+			s.di(in.Text())
+		}
 	case "dc09":
 		s := nuevoSimDC09(arg(1, "127.0.0.1:9999"), arg(2, "1234"), arg(3, ""))
 		for in.Scan() {
 			fmt.Printf("%q\n", s.di(strings.TrimSpace(in.Text())))
 		}
+	}
+}
+
+/* ---------- una UPS que contesta por SNMP (solo lectura) ---------- */
+
+type simUPS struct {
+	mu    sync.Mutex
+	c     *net.UDPConn
+	apc   bool
+	mudo  bool
+	raro  int // pedidos de escritura: tiene que dar 0 siempre
+	datos map[string]Valor
+}
+
+func nuevoSimUPS(dir string, apc bool) *simUPS {
+	a, err := net.ResolveUDPAddr("udp", dir)
+	if err != nil {
+		panic(err)
+	}
+	c, err := net.ListenUDP("udp", a)
+	if err != nil {
+		panic(err)
+	}
+	s := &simUPS{c: c, apc: apc, datos: map[string]Valor{}}
+	n := func(x uint64) Valor { return Valor{Tipo: 0x02, Num: x} }
+	if apc {
+		s.datos[oAPC+"1.1.1.0"], s.datos[oAPC+"3.2.1.0"], s.datos[oAPC+"4.2.3.0"] = Valor{Tipo: 0x04, Bytes: []byte("Smart-UPS 1500 de prueba")}, n(226), n(31)
+	} else {
+		s.datos[oUPS+"1.2.0"], s.datos[oUPS+"3.3.1.3.1"], s.datos[oUPS+"4.4.1.5.1"] = Valor{Tipo: 0x04, Bytes: []byte("UPS 3 kVA de prueba")}, n(229), n(42)
+	}
+	s.di("luz")
+	go s.atiende()
+	return s
+}
+
+func (s *simUPS) di(t string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	b := oUPS
+	k := map[string]string{"sal": "4.1.0", "bat": "2.1.0", "pct": "2.4.0", "min": "2.3.0", "v": "3.3.1.3.1"}
+	sal, mult := map[string]uint64{"luz": 3, "corte": 5, "baja": 5, "bypass": 4}, uint64(1)
+	if s.apc {
+		b = oAPC
+		k = map[string]string{"sal": "4.1.1.0", "bat": "2.1.1.0", "pct": "2.2.1.0", "min": "2.2.3.0", "v": "3.2.1.0"}
+		sal, mult = map[string]uint64{"luz": 2, "corte": 3, "baja": 3, "bypass": 6}, 6000
+	}
+	pon := func(q string, x uint64) { s.datos[b+k[q]] = Valor{Tipo: 0x02, Num: x} }
+	var n uint64
+	if c, _ := fmt.Sscanf(t, "carga %d", &n); c == 1 {
+		pon("pct", n)
+		return
+	}
+	switch t {
+	case "callar", "hablar":
+		s.mudo = t == "callar"
+	case "luz", "corte", "baja", "bypass":
+		pon("sal", sal[t])
+		pon("bat", 2)
+		pon("pct", 100)
+		pon("min", 46*mult)
+		pon("v", 226)
+		if t == "corte" || t == "baja" {
+			pon("v", 0)
+			pon("pct", 88)
+			pon("min", 38*mult)
+		}
+		if t == "baja" {
+			pon("bat", 3)
+			pon("pct", 12)
+			pon("min", 4*mult)
+		}
+	}
+}
+
+func (s *simUPS) atiende() {
+	buf := make([]byte, 65535)
+	for {
+		n, ra, err := s.c.ReadFromUDP(buf)
+		if err != nil {
+			return
+		}
+		m, err := leerMensaje(buf[:n])
+		if err != nil || m.comunidad != "public" {
+			continue
+		}
+		s.mu.Lock()
+		if m.tipo != pduGet && m.tipo != pduBulk {
+			s.raro++
+		}
+		if !s.mudo {
+			var o []OID
+			var v []Valor
+			for _, x := range m.vbs {
+				y, hay := s.datos[x.OID.String()]
+				if !hay {
+					y = Valor{Tipo: 0x80} // no existe
+				}
+				o, v = append(o, x.OID), append(v, y)
+			}
+			s.c.WriteToUDP(armarPDU("public", pduResp, m.id, 0, 0, o, v), ra)
+		}
+		s.mu.Unlock()
 	}
 }

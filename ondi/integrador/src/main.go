@@ -10,6 +10,7 @@
 //	ondi-integrador estado          enlace, último reporte y reportes guardados sin internet
 //	ondi-integrador correr          lo que corre el servicio
 //	ondi-integrador snmp IP COMUNIDAD  prueba la lectura de un switch (puertos, vecinos, MAC) y la muestra
+//	ondi-integrador ups IP COMUNIDAD  prueba la lectura de una UPS y la muestra
 //	ondi-integrador incendio IP[:PUERTO] [UNIDAD] [notifier | FUNCION DIRECCION CANTIDAD]  lee una central o un módulo de contactos y lo muestra
 package main
 
@@ -22,7 +23,7 @@ import (
 	"strings"
 )
 
-const VERSION = "1.4.0"
+const VERSION = "1.5.0"
 
 func main() {
 	arg := func(i int) string {
@@ -45,6 +46,8 @@ func main() {
 		estado()
 	case "snmp":
 		err = probarSNMP(arg(2), arg(3))
+	case "ups":
+		err = probarUPS(arg(2), arg(3))
 	case "incendio":
 		err = probarIncendio(os.Args[2:])
 	case "version":
@@ -52,7 +55,7 @@ func main() {
 	case "":
 		err = guiado()
 	default:
-		fmt.Println("Comandos: enlazar CODIGO · instalar · desinstalar · estado · snmp IP COMUNIDAD · incendio IP · version")
+		fmt.Println("Comandos: enlazar CODIGO · instalar · desinstalar · estado · snmp IP COMUNIDAD · ups IP COMUNIDAD · incendio IP · version")
 		os.Exit(2)
 	}
 	if err != nil {

@@ -71,7 +71,7 @@ begin
   -- llave de las tareas que no llevan sesión (cobros y correos de ventas): se crea una vez y no sale de la base
   insert into public.ondi_config (k, v) select 'tareas', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
     where not exists (select 1 from public.ondi_config where k = 'tareas');
-  perform cron.unschedule(jobname) from cron.job where jobname in ('ondi-revisar','olumi-gcal','cobro-avisos','ventas-enviar','ondi-integradores','ondi-trafico','ondi-incendio');
+  perform cron.unschedule(jobname) from cron.job where jobname in ('ondi-revisar','olumi-gcal','cobro-avisos','ventas-enviar','ondi-integradores','ondi-trafico','ondi-incendio','ondi-informe');
   perform cron.schedule('ondi-revisar', '*/5 * * * *', format($c$select net.http_post(url := %L,
     headers := jsonb_build_object('Content-Type','application/json','x-ondi-cron',(select v from public.ondi_config where k='cron')),
     body := '{"accion":"revisar"}'::jsonb, timeout_milliseconds := 60000)$c$, g || 'ondi-unifi'));
@@ -84,6 +84,10 @@ begin
     headers := jsonb_build_object('Content-Type','application/json','x-ut-tarea',(select v from public.ondi_config where k='tareas')), body := '{}'::jsonb)$c$, g || 'ventas-enviar'));
   perform cron.schedule('ondi-integradores', '*/5 * * * *', 'select public.ondi_integradores_revisar()');
   if to_regprocedure('public.ondi_incendio_revisar()') is not null then perform cron.schedule('ondi-incendio', '* * * * *', 'select public.ondi_incendio_revisar()'); end if;   -- desde ondi-1.7.sql
+  -- el informe del mes que sale solo (desde ondi-1.8.sql): el día 1 a las 9:05; el 2 y el 3, solo lo que haya fallado
+  if to_regclass('public.ondi_informes') is not null then perform cron.schedule('ondi-informe', '5 12 1-3 * *', format($c$select net.http_post(url := %L,
+    headers := jsonb_build_object('Content-Type','application/json','x-ondi-cron',(select v from public.ondi_config where k='cron')),
+    body := '{"accion":"mensual"}'::jsonb, timeout_milliseconds := 120000)$c$, g || 'ondi-informe')); end if;
   perform cron.schedule('ondi-trafico', '17 4 * * *', 'select public.ondi_trafico_limpiar()');
 end $$;
 SQL

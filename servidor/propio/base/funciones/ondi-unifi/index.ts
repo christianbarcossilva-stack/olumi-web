@@ -218,26 +218,33 @@ async function avisarPendientes(db: Db, soloAlarma = false) {
   const hook = ((cfg || []).find((r: any) => r.k === 'webhook_avisos') || {}).v || '';
   const { data: pend } = await db.from('ondi_alertas').select('id,uid,org_id,site_id,equipo,tipo,modelo,ip,desde,avisos').in('estado', ['nueva', 'notificada']).is('avisada', null).limit(200);
   let n = 0;
+  // cortes de luz: lo que se cae mientras dura espera (ya se avisó la causa) y se avisa aparte solo si sigue caído 10 minutos después de que vuelve. Como mucho 12 horas
+  const { data: luz } = await db.from('ondi_alertas').select('id,org_id,site_id,estado,desde,volvio,avisada').like('uid', 'ups:%:corte').gte('desde', new Date(Date.now() - 12 * 36e5).toISOString());
+  const ms = (v: string) => new Date(v).getTime(), corteDe = (a: any) => (luz || []).filter((c: any) => c.id !== a.id && c.org_id === a.org_id && c.site_id === a.site_id && ms(a.desde) >= ms(c.desde) - 120000 && (c.volvio ? Date.now() - ms(c.volvio) < 6e5 : ['nueva', 'notificada'].includes(c.estado)));
   for (const a of pend || []) {
+    const ene = a.tipo === 'energia', poca = ene && /:baja$/.test(a.uid), C = a.tipo === 'incendio' || poca ? [] : corteDe(a);
+    if (C.length && !ene) continue;
+    const ya = ene && C.find((c: any) => c.avisada && !c.volvio); if (ya) { const at = new Date().toISOString(); await db.from('ondi_alertas').update({ avisada: at, avisos: [...(a.avisos || []), { at, nota: 'Va con el aviso de corte de luz que ya salió.' }] }).eq('id', a.id); continue; }   // varias UPS, un solo aviso
     const { data: aj } = await db.from('ondi_ajustes').select('data').eq('org_id', a.org_id).maybeSingle();
     const av = (aj && aj.data && aj.data.avisos) || {}, ev = av.eventos || { caido: true }, espera = Number(av.espera || 5);
     const inc = a.tipo === 'incendio', alarma = inc && /:alarma$/.test(a.uid); // una alarma de incendio se avisa en el momento; lo de las centrales se avisa aunque los avisos de caídas estén apagados
-    if (soloAlarma && !alarma) continue;
-    if (!alarma && Date.now() - new Date(a.desde).getTime() < espera * 60000) continue;
+    if (soloAlarma && !alarma && !poca) continue;
+    if (!alarma && !poca && Date.now() - new Date(a.desde).getTime() < espera * 60000) continue;
     const now = new Date().toISOString();
-    if (!inc && ev.caido === false) { await db.from('ondi_alertas').update({ avisada: now, avisos: [...(a.avisos || []), { at: now, nota: 'Los avisos de caídas están apagados.' }] }).eq('id', a.id); continue; }
+    if (!inc && !ene && ev.caido === false) { await db.from('ondi_alertas').update({ avisada: now, avisos: [...(a.avisos || []), { at: now, nota: 'Los avisos de caídas están apagados.' }] }).eq('id', a.id); continue; }
     const [{ data: s }, { data: cts }] = await Promise.all([db.from('ondi_sites').select('name').eq('org_id', a.org_id).eq('id', a.site_id).maybeSingle(),
       db.from('ondi_contactos').select('nombre,email,whatsapp').eq('org_id', a.org_id).eq('site_id', a.site_id).eq('avisar', true)]);
     const emails = [...new Set([...(av.emails || []), ...(cts || []).map((c: any) => c.email).filter(Boolean)])];
     const whatsapp = [...new Set([...(av.whatsapp || []), ...(cts || []).map((c: any) => String(c.whatsapp || '').replace(/\D/g, '')).filter(Boolean)])];
     const cliente = s ? s.name : a.site_id, hora = new Date(a.desde).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Montevideo' }),
       texto = inc ? `Ondi · ${cliente}: ${a.equipo}, desde las ${hora}. Este aviso no reemplaza a la central ni a la receptora de alarmas: confirmá en el lugar y, si hay fuego, llamá al 911.`
+        : ene ? `Ondi · ${cliente}: ${a.equipo}, desde las ${hora}.${poca ? ' Apagá lo que no pueda cortarse de golpe.' : ' Lo que se apague mientras dure el corte no se avisa aparte.'}`
         : `Ondi · ${cliente}: ${a.equipo}${a.modelo ? ' (' + a.modelo + ')' : ''} está caído desde las ${hora}.`;
     let reg: any = { at: now, emails: emails.length, whatsapp: whatsapp.length };
     if (!emails.length && !whatsapp.length) reg.nota = 'No hay a quién avisar: cargá contactos en el cliente o en Ajustes → Avisos.';
     else if (!hook) reg.nota = 'El envío por email y WhatsApp todavía no está conectado (falta el flujo de n8n).';
-    else { const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: inc ? 'incendio' : 'caido', cliente, equipo: a.equipo, modelo: a.modelo, ip: a.ip, desde: a.desde, texto, emails, whatsapp, alerta: a.id }) }).catch(() => null);
-      reg.ok = !!(r && r.ok); if (!reg.ok) { reg.nota = 'n8n no respondió.'; if (alarma && (a.avisos || []).length < 5) reg.repite = true; } }
+    else { const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: inc ? 'incendio' : ene ? 'energia' : 'caido', cliente, equipo: a.equipo, modelo: a.modelo, ip: a.ip, desde: a.desde, texto, emails, whatsapp, alerta: a.id }) }).catch(() => null);
+      reg.ok = !!(r && r.ok); if (reg.ok && ene) for (const c of luz || []) if (c.id === a.id) c.avisada = now; if (!reg.ok) { reg.nota = 'n8n no respondió.'; if (alarma && (a.avisos || []).length < 5) reg.repite = true; } }
     await db.from('ondi_alertas').update({ avisada: reg.repite ? null : now, avisos: [...(a.avisos || []), reg] }).eq('id', a.id); n++;
   }
   return n;
