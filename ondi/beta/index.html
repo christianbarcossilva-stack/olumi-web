@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101419" media="(prefers-color-scheme: dark)">
 <title>Ondi · versión de prueba</title>
-<meta name="ondi-version" content="ondi-beta-81bfcef470">
+<meta name="ondi-version" content="ondi-beta-e86cf7c674">
 <link rel="icon" type="image/png" href="../app/icono-192.png">
 <link rel="apple-touch-icon" href="../app/icono-180.png">
 <style>/* letras propias (/letras/, OFL; antes venían de Google), con los mismos pesos que se pedían */
@@ -889,11 +889,13 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <!-- el lugar del cliente es la pantalla (22/12): Escenario, Tablero o Sala de control, a elegir en Ajustes › Apariencia -->
 <link rel="stylesheet" href="lugar.css?v=9">
 <link rel="stylesheet" href="panel.css?v=5">
+<link rel="stylesheet" href="incendio.css?v=1">
 <script type="module" src="aldia.js?v=1"></script>
 <script type="module" src="fotos.js?v=5"></script>
-<script type="module" src="lugar.js?v=26"></script>
-<script type="module" src="panel.js?v=4"></script>
+<script type="module" src="lugar.js?v=27"></script>
+<script type="module" src="panel.js?v=5"></script>
 <script type="module" src="buscar.js?v=5"></script>
+<script type="module" src="incendio.js?v=1"></script>
 </head>
 <body>
 <div class="beta" id="betab">Versión de prueba de Ondi<span class="long"> con cuentas · lo que cargues acá queda guardado de verdad</span></div>
@@ -1277,9 +1279,10 @@ const resumen = st => (st.data && st.data.resumen) || null;
 /* panel de inicio */
 /* alertas: cada caída se registra una vez · Nueva → Notificada (ticket en Olumi) → Atendida → Cerrada */
 const AL_E = { nueva: ['Nueva', 'down'], notificada: ['Notificada', 'warn'], atendida: ['Atendida', 'info'], cerrada: ['Cerrada', 'off'] };
-const alAb = () => ((S.al && S.al.list) || []).filter(x => (x.estado === 'nueva' || x.estado === 'notificada') && (!x.site_id || !S.sites || vigila(S.sites.find(st => st.id === x.site_id) || {})));
+const alTodas = () => S.al ? [...(S.al.inc || []), ...(S.al.list || [])] : [];   // las de las centrales de incendio van aparte: no son equipos caídos
+const alAb = () => alTodas().filter(x => (x.estado === 'nueva' || x.estado === 'notificada') && (!x.site_id || !S.sites || vigila(S.sites.find(st => st.id === x.site_id) || {})));
 async function loadAlertas() { if (S.demo) { S.sites = demoSitios(); S.al = { list: demoAlertas(), at: new Date() }; if (S.view === 'panel') render(); if (window.ondiLugar) ondiLugar.datos(); return; } if (S.alBusy) return; S.alBusy = true; const r = await (staff() ? SB.rpc('ondi_alertas_lista', { o: orgId(), dias: 30 }) : caidasCli(S.sites[0])); S.alBusy = false;
-  S.al = r.error ? (faltaSQL(r.error) ? { falta: true, list: [] } : { err: errTxt(r.error), list: [] }) : { list: r.data || [], at: new Date() }; if (S.view === 'panel') render(); if (window.ondiLugar) ondiLugar.datos(); }
+  S.al = r.error ? (faltaSQL(r.error) ? { falta: true, list: [] } : { err: errTxt(r.error), list: [] }) : { list: (r.data || []).filter(x => x.tipo !== 'incendio'), inc: (r.data || []).filter(x => x.tipo === 'incendio'), at: new Date() }; if (S.view === 'panel') render(); if (window.ondiLugar) ondiLugar.datos(); }
 setInterval(() => { if (!S.auth && !S.demo && (S.view === 'panel' || $('#lugar') && S.site && !S.site.sim) && !document.hidden && staff()) loadAlertas(); }, 60000);
 const durTxt = (a, b) => { const m = Math.max(0, Math.round(((b ? new Date(b) : new Date()) - new Date(a)) / 60000)); return m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.floor(m / 1440) + ' d ' + Math.floor((m % 1440) / 60) + ' h'; };
 const hhmm = d => new Date(d).toLocaleString('es-UY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -1289,7 +1292,7 @@ function alertasCard() { if (!staff()) return '';
   if (!S.al) return `<div class="card" style="margin-bottom:18px">${head}<p class="pad muted">Cargando…</p></div>`;
   if (S.al.falta) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="warnbox">Las alertas todavía no están disponibles en esta cuenta. Cuando estén, acá vas a ver cada caída con su estado. Si ya las usabas, escribinos a soporte@unitytech.uy.</div></div></div>`;
   if (S.al.err) return `<div class="card" style="margin-bottom:18px">${head}<div class="pad"><div class="err">${esc(S.al.err)}</div></div></div>`;
-  const L = S.al.list.filter(x => !x.site_id || vigila(S.sites.find(st => st.id === x.site_id) || {})), f = S.alF || (S.alF = { e: '', c: '', t: '', d: 7, q: '' }), hij = window.ondiPanel ? ondiPanel.hijas() : new Map();
+  const L = alTodas().filter(x => !x.site_id || vigila(S.sites.find(st => st.id === x.site_id) || {})), f = S.alF || (S.alF = { e: '', c: '', t: '', d: 7, q: '' }), hij = window.ondiPanel ? ondiPanel.hijas() : new Map();
   const enRango = x => x.estado === 'nueva' || x.estado === 'notificada' || (Date.now() - new Date(x.desde)) < f.d * 86400000;
   const base = L.filter(x => enRango(x) && (!f.c || x.site_id === f.c) && (!f.t || EQ_T(x) === f.t) && (!f.q || [x.equipo, x.cliente, x.modelo, x.ip, x.ticket_numero].join(' ').toLowerCase().includes(f.q.toLowerCase())));
   const porE = e => base.filter(x => e === 'abiertas' ? (x.estado === 'nueva' || x.estado === 'notificada') : e === 'todas' ? true : x.estado === e);
@@ -1300,15 +1303,15 @@ function alertasCard() { if (!staff()) return '';
   const act = x => { const b = (k, n, cls = '') => `<button class="btn sm ${cls}" data-al="${k}" data-id="${x.id}">${n}</button>`;
     if (!ed) return '';
     if (S.demo) return x.estado === 'nueva' && x.id === 9999 ? `<button class="btn sm pri" data-sim="${esc(String(x.site_id).slice(4))}">Ver la causa en 3D</button>` : '';
-    if (x.estado === 'nueva') return b('ticket', 'Levantar ticket en Olumi', 'pri') + b('atendida', 'Atendida') + b('cerrada', 'Cerrar') + `<button class="btn sm ghost" data-al="silenciar" data-id="${x.id}" title="No registrar más caídas de este equipo">Silenciar</button>`;
+    if (x.estado === 'nueva') return b('ticket', 'Levantar ticket en Olumi', 'pri') + b('atendida', 'Atendida') + b('cerrada', 'Cerrar') + (x.tipo === 'incendio' ? '' : `<button class="btn sm ghost" data-al="silenciar" data-id="${x.id}" title="No registrar más caídas de este equipo">Silenciar</button>`);
     if (x.estado === 'notificada') return b('atendida', 'Atendida') + b('cerrada', 'Cerrar');
     if (x.estado === 'atendida') return b('cerrada', 'Cerrar');
     return b('nueva', 'Reabrir', 'ghost'); };
-  const fila = (x, h) => `<div class="alrow ${x.estado}${h ? ' hija' : ''}"><span class="pill ${AL_E[x.estado][1]}">${AL_E[x.estado][0]}</span>
+  const fila = (x, h) => `<div class="alrow ${x.estado}${h ? ' hija' : ''}${x.tipo === 'incendio' ? ' deinc' : ''}"><span class="pill ${AL_E[x.estado][1]}">${AL_E[x.estado][0]}</span>
       <div class="alm"><b>${esc(x.equipo)}</b><small>${esc(x.cliente || '')} · ${esc(EQT[EQ_T(x)] || 'Equipo')}${x.modelo ? ' · ' + esc(x.modelo) : ''}${x.ip ? ' · <span class="mono">' + esc(x.ip) + '</span>' : ''}</small></div>
-      <div class="ald"><b>${x.volvio ? 'Caído ' + durTxt(x.desde, x.volvio) : x.estado === 'nueva' || x.estado === 'notificada' ? 'Caído hace ' + durTxt(x.desde) : 'Duró ' + durTxt(x.desde, x.volvio || x.cerrada)}</b><small>desde ${hhmm(x.desde)}${x.volvio ? ' · volvió ' + hhmm(x.volvio) : ''}${x.silenciado ? ' · silenciado' : ''}</small></div>
+      <div class="ald"><b>${x.tipo === 'incendio' ? x.volvio ? 'Duró ' + durTxt(x.desde, x.volvio) : x.cerrada ? 'Cerrada' : 'Activa hace ' + durTxt(x.desde) : x.volvio ? 'Caído ' + durTxt(x.desde, x.volvio) : x.estado === 'nueva' || x.estado === 'notificada' ? 'Caído hace ' + durTxt(x.desde) : 'Duró ' + durTxt(x.desde, x.volvio || x.cerrada)}</b><small>desde ${hhmm(x.desde)}${x.volvio ? (x.tipo === 'incendio' ? ' · terminó ' : ' · volvió ') + hhmm(x.volvio) : ''}${x.silenciado ? ' · silenciado' : ''}</small></div>
       <div class="alt">${x.ticket_numero ? `<span class="tag">${esc(x.ticket_numero)}${x.ticket_estado ? ' · ' + esc(x.ticket_estado) : ''}</span>` : x.avisada ? '<small class="muted">avisado</small>' : ''}${x.nota ? `<small class="muted">${esc(x.nota)}</small>` : ''}</div>
-      <div class="ala">${act(x)}${S.demo ? '' : `<button class="btn sm ghost" data-site="${esc(x.site_id)}" data-sitetab="equipos" title="Ver los equipos del cliente">Ver</button>`}</div></div>`, list = rows.map(x => { const H = todas.filter(y => hij.get(y.id) === x.id), ab = S.alAb && S.alAb.has(x.id); return fila(x) + (H.length ? `<button type="button" class="al-hij" data-alhij="${x.id}" aria-expanded="${!!ab}"><b>${H.length} más</b> ${H.length === 1 ? 'cayó' : 'cayeron'} por esta misma causa<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${ab ? H.map(y => fila(y, 1)).join('') : ''}` : ''); }).join('');
+      <div class="ala">${act(x)}${S.demo ? '' : `<button class="btn sm ghost" data-site="${esc(x.site_id)}" data-sitetab="${x.tipo === 'incendio' ? 'incendio' : 'equipos'}" title="${x.tipo === 'incendio' ? 'Ver las centrales del cliente' : 'Ver los equipos del cliente'}">Ver</button>`}</div></div>`, list = rows.map(x => { const H = todas.filter(y => hij.get(y.id) === x.id), ab = S.alAb && S.alAb.has(x.id); return fila(x) + (H.length ? `<button type="button" class="al-hij" data-alhij="${x.id}" aria-expanded="${!!ab}"><b>${H.length} más</b> ${H.length === 1 ? 'cayó' : 'cayeron'} por esta misma causa<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${ab ? H.map(y => fila(y, 1)).join('') : ''}` : ''); }).join('');
   return `<div class="card" style="margin-bottom:18px">${head}
     <div class="pad" style="padding-top:4px;display:grid;gap:10px"><div class="eqtabs" role="tablist" aria-label="Estado de las alertas">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${f.e === k}" data-alf="e" data-v="${k}">${n} <span>${porE(k).filter(x => !hij.has(x.id)).length}</span></button>`).join('')}</div>
       <div class="eqfil"><select data-alf="c" aria-label="Cliente"><option value="">Todos los clientes</option>${clis.map(([id, n]) => `<option value="${esc(id)}" ${f.c === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
@@ -1449,9 +1452,9 @@ function siteHead() { const st = S.site, l = linksOf(st);
   return `<div class="shead">${staff() ? `<button class="volver" data-nav="clientes" aria-label="Volver a Clientes" title="Volver a Clientes">${IC.volver}</button>` : ''}<div class="stit"><h1${staff() && !st.sim ? ' class="nomed" role="button" tabindex="0" title="Cambiar el nombre"' : ''}>${esc(st.name)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>`; }
 // Escenario, Tablero o Sala de control (lugar.js). «Como antes»: el recuadro de siempre, con su título y sus pestañas
 const entradaNueva = () => !window.ondiLugar || ondiLugar.usa();
-function siteView() { const sm = !!S.site.sim; if (S.tab === 'maqueta' && entradaNueva()) return window.ondiLugar ? ondiLugar.vista(S.site) : CARGA(); const tabs = sm ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación']] : staff() ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación'], ['integ', 'Integraciones'], ['accesos', 'Accesos'], ['datos', 'Datos']] : [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ...(S.qr === S.site.id ? [['doc', 'Documentación']] : [])];
+function siteView() { const sm = !!S.site.sim; if (S.tab === 'maqueta' && entradaNueva()) return window.ondiLugar ? ondiLugar.vista(S.site) : CARGA(); const tabs = sm ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación'], ['incendio', 'Incendio']] : staff() ? [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['doc', 'Documentación'], ['incendio', 'Incendio'], ['integ', 'Integraciones'], ['accesos', 'Accesos'], ['datos', 'Datos']] : [['maqueta', 'Maqueta'], ['equipos', 'Equipos'], ['incendio', 'Incendio'], ...(S.qr === S.site.id ? [['doc', 'Documentación']] : [])];
   return `<div class="wrap wide sitio"><div id="sitehead">${siteHead()}</div><div class="srow"><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>${S.tab === 'maqueta' ? `<div class="maqbar" id="maqbar">${maqBar()}</div>` : ''}</div>${sm && S.tab === 'maqueta' ? `<div id="simc">${simcHTML()}</div>` : ''}
-    ${S.tab === 'maqueta' ? `<div class="maq" id="maqbox"></div>` : S.tab === 'equipos' ? equiposView() : S.tab === 'doc' && (staff() || S.qr === S.site.id) ? docView() : S.tab === 'integ' ? integCliView() : S.tab === 'accesos' ? accesosView() : datosView()}</div>`; }
+    ${S.tab === 'maqueta' ? `<div class="maq" id="maqbox"></div>` : S.tab === 'equipos' ? equiposView() : S.tab === 'doc' && (staff() || S.qr === S.site.id) ? docView() : S.tab === 'incendio' ? (window.ondiIncendio ? ondiIncendio.vista(S.site) : CARGA()) : S.tab === 'integ' ? integCliView() : S.tab === 'accesos' ? accesosView() : datosView()}</div>`; }
 
 /* maqueta */
 let MAQ = null, maqT = null;
@@ -1633,7 +1636,7 @@ window.addEventListener('beforeunload', e => { if (/Guardando/.test(S.maqSave)) 
 const EST = { online: ['ok', 'En línea'], en_linea: ['ok', 'En línea'], offline: ['down', 'Caído'], caido: ['down', 'Caído'], alerting: ['warn', 'Con alertas'], atencion: ['warn', 'Atención'], dormant: ['off', 'Inactivo'], sin_dato: ['off', 'Sin conexión todavía'], abierta: ['warn', 'Abierta'], cerrada: ['ok', 'Cerrada'] };
 const VIVO = ['online', 'en_linea', 'abierta', 'cerrada'];
 const estPill = e => { const x = EST[e] || ['warn', e || 'sin dato']; return `<span class="pill ${x[0]}">${esc(x[1])}</span>`; };
-const EQT = { cam: 'Cámaras', sw: 'Switches', ap: 'Wi-Fi', gw: 'Routers y gateways', sen: 'Sensores', otro: 'Otros' };
+const EQT = { cam: 'Cámaras', sw: 'Switches', ap: 'Wi-Fi', gw: 'Routers y gateways', sen: 'Sensores', incendio: 'Incendio', otro: 'Otros' };
 function eqTipo(d) { if (/^sensor_/.test(d.tipo || '')) return 'sen'; if (d.tipo) return { camara: 'cam', nvr: 'cam', switch: 'sw', ap: 'ap', router: 'gw' }[d.tipo] || 'otro';
   const t = [d.linea, d.modelo, d.nombre].join(' ').toLowerCase();
   if (/protect|camera|cámara|camara|bullet|dome|domo|turret|\bg[345]\b|^mv\d|nvr/.test(t)) return 'cam';
@@ -2223,7 +2226,7 @@ document.addEventListener('click', async e => { if (S.modal && e.target.matches(
     if (t.dataset.alhij) { const id = +t.dataset.alhij, A = S.alAb = S.alAb || new Set(); A.has(id) ? A.delete(id) : A.add(id); render(); return; }
     if (t.dataset.clif !== undefined) { S.cliF = t.dataset.clif; render(); return; }
     if (t.dataset.alf && t.tagName === 'BUTTON') { S.alF[t.dataset.alf] = t.dataset.v; render(); return; }
-    if (t.dataset.al) { const id = +t.dataset.id, x = ((S.al && S.al.list) || []).find(o => o.id === id), k = t.dataset.al; if (!x) return; t.disabled = true;
+    if (t.dataset.al) { const id = +t.dataset.id, x = alTodas().find(o => o.id === id), k = t.dataset.al; if (!x) return; t.disabled = true;
       try { if (k === 'ticket') { const r = await SB.rpc('ondi_alerta_ticket', { a: id, detalle: null }); if (r.error) throw r.error; toast('Ticket ' + r.data + ' creado en Olumi'); }
         else if (k === 'silenciar') { const r = await SB.rpc('ondi_silenciar', { o: orgId(), s: x.site_id, u: x.uid, si: true }); if (r.error) throw r.error; toast(x.equipo + ' silenciado: no se registran más caídas'); }
         else { const r = await SB.rpc('ondi_alerta_estado', { a: id, e: k, n: null }); if (r.error) throw r.error; toast('Alerta ' + AL_E[k][0].toLowerCase()); } }
@@ -2961,7 +2964,7 @@ const fotosDe = async ids => { const r = await SB.from('ondi_maquetas').select('
 // lo dibujado y documentado de un cliente, sin abrirlo (el Panel y el buscador)
 async function docDe(st) { if (estadoMaq(st)) return estadoMaq(st); if (st.sim) return simEscena(String(st.id).slice(4)); const r = await SB.from('ondi_maquetas').select('data').eq('org_id', st.org_id).eq('site_id', st.id).maybeSingle(); const d = r.data && r.data.data; return d && d.v === 1 ? docBase(st, d) : null; }
 const abrirRack = (st, p, boca) => { if (!$('#maqbox')) { S.docIni = p.id; openSite(st.id, 'doc'); return; } docFlot(st, p, 'frente', boca); };
-Object.assign(window.__ondiApp, { pon, medir, siteEd, eqTipo, eqLista, enlazar, estadoMaq, loadAlertas, veHist, puedePedir, pedirServicio, alertaHacer, abrirRack, maqDocH, simIP, simSwitches, simCaer, simNormal, demoAlertas, eqLeyendo, eqTraer, gusto, mantenerBtn, saludoDe, contactosDe, fotoGuardar, fotosDe, docDe, docRed });
+Object.assign(window.__ondiApp, { SB, toast, errTxt, faltaSQL, openSite, editor, staff, pon, medir, siteEd, eqTipo, eqLista, enlazar, estadoMaq, loadAlertas, veHist, puedePedir, pedirServicio, alertaHacer, abrirRack, maqDocH, simIP, simSwitches, simCaer, simNormal, demoAlertas, eqLeyendo, eqTraer, gusto, mantenerBtn, saludoDe, contactosDe, fotoGuardar, fotosDe, docDe, docRed });
 })();
 </script>
 <script src="nativo.js?v=2"></script>
