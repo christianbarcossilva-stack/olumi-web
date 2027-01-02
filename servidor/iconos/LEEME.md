@@ -7,6 +7,8 @@ Lenguaje común: base squircle (rx 230 en 1024) con gradiente y luz arriba a la 
 - `iconos3d.py`: genera **toda** la familia (`python3 iconos3d.py`). Cada `X-3d.svg` (con esquinas: Mac, web, Windows) sale también como `X-3d-ios.svg` (a sangre, sin esquinas ni canto: iOS pone la máscara). Solo degradados, `feGaussianBlur` y `feDropShadow` con la zona del filtro en todo el lienzo, para que Safari lo dibuje igual que Chrome.
 - `radar3d.py`: el radar de Ondi y del Scanner (y las pruebas A/B/C del 20/12 si se corre solo).
 - `ondi-3d(-noche).svg`, `-ios`: Ondi azul; de noche grafito con cian. Exportados a `servidor/ondi-app/nativo/App/Assets/AppIcon.appiconset/` (1024, RGB sin alfa).
+- `ondi-3d-chico.svg` y `scanner-3d-chico.svg` (1/1/2027, Christian: «me gustan esos iconos»): para verse de 18 a 48 px, sin grilla y con el radar más grande. Logo adentro de Ondi (`ondi/beta/icono.svg`, en lugar de los hilos) y de los dos widgets.
+- `scanner-3d(-ios)-noche.svg`: el Scanner de noche, para el iPhone (`ondi/scanner/armar/icono-iphone.py`).
 - `scanner-3d.svg`: Ondi Scanner, grafito con punto azul (= `ondi/scanner/icono.svg`).
 - `camaras-3d.svg`: Ondi Cámaras, cámara bala de aluminio con visera y lente de vidrio, y el cono de cobertura verde/amarillo/naranja.
 - `wifi-3d.svg`: Ondi Wifi, los dos arcos (azul y verde) como piezas con espesor y el punto amarillo.
@@ -17,6 +19,8 @@ Lenguaje común: base squircle (rx 230 en 1024) con gradiente y luz arriba a la 
 ## Dónde está aplicado (prueba) y qué falta para el pase (solo con el «sí» de Christian)
 
 **Ondi Cámaras y Ondi Wifi** — ya están en la prueba: `ondi/herr-beta/camaras/icono.svg` y `ondi/herr-beta/wifi/icono.svg` (favicon, cabecera y logo de los informes). Al pasar `herr-beta` → `herr` quedan en lo público, y `ondi/scanner/armar/armar.sh` arma los programas Ondi Cámaras y Ondi Wifi (.exe/.app) con ese mismo `../herr/<herramienta>/icono.svg`. Las páginas públicas `ondi/camaras/` y `ondi/wifi/` y la tienda/descargas que muestren el ícono viejo: revisar y cambiar en el mismo pase.
+
+**Ondi** — en la beta ya está. Para el pase, además de copiar `ondi/beta` a `ondi/app`: `ondi/app/icono-{180,192,512}.png` ← `pase/ondi-*.png` (el manifest, `maskable` aparte con `pase/ondi-512-maskable.png`), `ondi/icono.svg` ← `ondi-3d-chico.svg`, el logo de los hilos en `ondi/index.html` y `ondi/scanner/index.html`, y el programa de compu (`servidor/escritorio-ondi`, `icono.png` y `ondi.icns`).
 
 **Olumi** — no se tocó nada de la app ni de la web. Archivos listos en `pase/`:
 - `olumi/app/icono-180.png` y `olumi/beta/icono-180.png` (apple-touch) ← `pase/olumi-180.png`

@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101419" media="(prefers-color-scheme: dark)">
 <title>Ondi · versión de prueba</title>
-<meta name="ondi-version" content="ondi-beta-81bfcef470">
-<link rel="icon" type="image/png" href="../app/icono-192.png">
+<meta name="ondi-version" content="ondi-beta-b63191d1b4">
+<link rel="icon" type="image/svg+xml" href="icono.svg">
 <link rel="apple-touch-icon" href="../app/icono-180.png">
 <style>/* letras propias (/letras/, OFL; antes venían de Google), con los mismos pesos que se pedían */
 @font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url(../../letras/hanken-grotesk.woff2?v=1) format("woff2")}
@@ -58,6 +58,7 @@ a{color:var(--accent)}
 
 .beta{position:sticky;top:0;z-index:30;background:linear-gradient(var(--warn-soft),var(--warn-soft)),var(--bg);color:var(--warn);font-size:12.5px;font-weight:600;text-align:center;padding:5px 12px;padding-top:max(5px,env(safe-area-inset-top))}
 .logo{display:inline-flex;align-items:center;gap:9px;color:var(--ink)}
+.logo img{display:block;flex:none}
 .logo .wm{font-family:var(--f-display);font-weight:800;letter-spacing:-.035em;line-height:1;font-size:23px}
 .logo .by{display:block;font-weight:500;font-size:11px;letter-spacing:.04em;color:var(--muted);margin-top:3px}
 
@@ -664,10 +665,7 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 :root[data-estilo="ondi"] .code{font-family:var(--f-mono);font-weight:500;color:#101317;background:#fff;border-radius:3px;padding:10px 18px 10px 26px;box-shadow:inset 9px 0 0 var(--accent),0 0 0 1px rgba(16,19,23,.2),0 2px 8px -2px rgba(16,19,23,.2)}
 :root[data-estilo="ondi"] th,:root[data-estilo="ondi"] .docg,:root[data-estilo="ondi"] .orgsel label,:root[data-estilo="ondi"] .hl-sep,:root[data-estilo="ondi"] .hl-palg{font:600 12px/1.2 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
 /* marca: el abanico de hilos y «ondi» en Oxanium, como en la web */
-.logo .lg-o{display:none}
-:root[data-estilo="ondi"] .logo .lg-f{display:none}:root[data-estilo="ondi"] .logo .lg-o{display:block;flex:none}
 :root[data-estilo="ondi"] .logo .wm{font:700 26px/1 var(--f-display);letter-spacing:-.02em}:root[data-estilo="ondi"] .logo .by{font:500 11.5px/1 var(--f-body);letter-spacing:0;margin-top:3px}
-:root[data-estilo="ondi"] .hl-logo img{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='6' fill='%2314171A'/%3E%3Cg stroke-width='2.2' fill='none' stroke-linecap='round'%3E%3Cpath d='M5 22c9 0 12-10 24-10' stroke='%230B5FFF'/%3E%3Cpath d='M5 22c9 0 12-6 24-6' stroke='%23FF7A1A'/%3E%3Cpath d='M5 22c9 0 12-2 24-2' stroke='%2318A957'/%3E%3Cpath d='M5 22c9 0 12 2 24 2' stroke='%23F7C600'/%3E%3Cpath d='M5 22c9 0 12 6 24 6' stroke='%23E5383B'/%3E%3C/g%3E%3C/svg%3E");border-radius:6px}
 
 /* superficies lisas: tarjeta con su línea, sin el borde de luz del vidrio */
 :root[data-estilo="ondi"] .side::after,:root[data-estilo="ondi"] .card::after,:root[data-estilo="ondi"] .cl::after,:root[data-estilo="ondi"] .kpis>div::after,:root[data-estilo="ondi"] .modal>div::after,:root[data-estilo="ondi"] .authcard::after{display:none!important}
@@ -885,13 +883,13 @@ main.mherr{padding-bottom:16px}main.mherr .wrap{gap:12px}
 <!-- estilo (18/12): «ondi» (la identidad de la web; de fábrica en la beta) o «familia» (la de antes). Se pone acá para que no parpadee; ?estilo=ondi|familia lo cambia -->
 <script>try{(function(){var L=['ondi','familia'],q=new URLSearchParams(location.search).get('estilo'),v=localStorage.getItem('ondi.estilo');if(q&&L.indexOf(q)>=0){v=q;localStorage.setItem('ondi.estilo',q)}if(L.indexOf(v)<0)v='ondi';if(v!=='familia')document.documentElement.dataset.estilo=v;})()}catch(e){document.documentElement.dataset.estilo='ondi'}</script>
 <link rel="stylesheet" href="hilo.css?v=2">
-<script type="module" src="hilo.js?v=10"></script>
+<script type="module" src="hilo.js?v=11"></script>
 <!-- el lugar del cliente es la pantalla (22/12): Escenario, Tablero o Sala de control, a elegir en Ajustes › Apariencia -->
-<link rel="stylesheet" href="lugar.css?v=9">
+<link rel="stylesheet" href="lugar.css?v=10">
 <link rel="stylesheet" href="panel.css?v=5">
 <script type="module" src="aldia.js?v=1"></script>
 <script type="module" src="fotos.js?v=5"></script>
-<script type="module" src="lugar.js?v=26"></script>
+<script type="module" src="lugar.js?v=27"></script>
 <script type="module" src="panel.js?v=4"></script>
 <script type="module" src="buscar.js?v=5"></script>
 </head>
@@ -1039,7 +1037,7 @@ const MOTOR = '../../motor/beta/?app=ondi&v=315', ARCH = '../archivo/maqueta.htm
 // Los archivos del motor 3D se van bajando cuando la app queda quieta: así la primera maqueta abre sin esperar descargas. Con «ahorro de datos» o una conexión lenta, no
 let MOTORYA = null; const traerMotor = () => MOTORYA ||= (async () => { const c = navigator.connection || {}; if (c.saveData || /2g|3g/.test(c.effectiveType || '')) return false;
   const u = new URL(MOTOR, location.href), t = await (await fetch(u, { priority: 'low' })).text(), L = [...new Set([...t.matchAll(/["'](\.?[\w./-]+\.(?:js|css)\?v=\w+)["']/g)].map(m => new URL(m[1], u).href))]; while (L.length) await Promise.all(L.splice(0, 6).map(h => fetch(h, { priority: 'low' }).then(r => r.blob()))); return true; })().catch(() => { MOTORYA = null; return false; });
-const logo = () => `<span class="logo"><svg class="lg-o" width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#14171A"/><g stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 22c9 0 12-10 24-10" stroke="#0B5FFF"/><path d="M5 22c9 0 12-6 24-6" stroke="#FF7A1A"/><path d="M5 22c9 0 12-2 24-2" stroke="#18A957"/><path d="M5 22c9 0 12 2 24 2" stroke="#F7C600"/><path d="M5 22c9 0 12 6 24 6" stroke="#E5383B"/></g></svg><svg class="lg-f" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M16 6.5A9.5 9.5 0 0 1 25.5 16H16z" fill="#fff" opacity=".28"/><path d="M16 16L22.7 9.3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.6" cy="21" r="2.3" fill="#fff"/></svg><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
+const logo = () => `<span class="logo"><img src="icono.svg" width="34" height="34" alt=""><span><span class="wm">ondi</span><span class="by">by Unity Tech</span></span></span>`;
 let toastT; const toast = m => { if (!m) return; const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, Math.min(9000, 2600 + String(m).length * 45)); };   // lo que tarda en leerse
 const fmtD = d => d ? new Date(d).toLocaleString('es-UY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '';
 const ago = d => { if (!d) return ''; const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : fmtD(d); };

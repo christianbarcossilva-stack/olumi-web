@@ -5,6 +5,7 @@
 # Solo usa degradados, feGaussianBlur y feDropShadow, con la zona del filtro fija en todo el lienzo
 # (si no, el trazo grueso de los arcos queda cortado): así Safari (WebKit) lo dibuja igual que Chrome.
 import math
+import re
 from radar3d import icono as radar
 
 CANTO = '<rect x="5" y="5" width="1014" height="1014" rx="226" fill="none" stroke="url(#borde)" stroke-width="10"/>'
@@ -139,13 +140,22 @@ def kliva():
 ONDI = ('#1A9CC4', '#065C7C', '#0A6F90', '#7FD3EC', '#48C6EE', '#DDF4FB', '#E8F8FD', '#FFFFFF', ('#0B6A8A', '#074E67', '#043447'))
 ONDI_NOCHE = ('#1D232A', '#0A0C0F', '#123542', '#4FB9DA', '#3FC3EE', '#7FDDF7', '#2FB8E6', '#BFF0FF', ('#0C2531', '#081822', '#040C12'))
 SCANNER = ('#4E565F', '#1E2227', '#2C3137', '#9AA4AE', '#6FB6FF', '#E6EBF0', '#3FA2FF', '#BFE3FF', ('#2A3036', '#1A1E22', '#0E1114'))
+SCANNER_NOCHE = ('#22262B', '#0B0D0F', '#1C2024', '#7C8791', '#4E93DD', '#CFD6DD', '#3FA2FF', '#BFE3FF', ('#1A1E22', '#101316', '#07080A'))
+
+# para verse de 18 a 48 px (logo adentro de la app, pestaña, widget): el mismo radar más grande, sin la grilla, con la aguja y el punto más gruesos
+def chico(s):
+    s, n = re.subn(r'\n <g fill="none" stroke="[^"]*" stroke-opacity="\.28".*?</g>', '', s, flags=re.S)
+    s = s.replace('stroke-width="54"', 'stroke-width="66"').replace('r="58" fill="url(#punto)"', 'r="74" fill="url(#punto)"').replace('<!-- el disco del radar', '<g transform="translate(512 512) scale(1.2) translate(-512 -512)"><!-- el disco del radar').replace('<!-- canto de vidrio', '</g><!-- canto de vidrio')
+    assert n == 1 and s.count('scale(1.2)') == 1 and '</g><!-- canto' in s
+    return s
 
 FAMILIA = {  # nombre → SVG con esquinas (Mac, web, Windows); cada uno sale también «-ios» a sangre
     'ondi-3d': radar('ondi', *ONDI), 'ondi-3d-noche': radar('ondi', *ONDI_NOCHE, luz='.10'),
-    'scanner-3d': radar('b', *SCANNER), 'camaras-3d': camaras(), 'wifi-3d': wifi(),
+    'scanner-3d': radar('b', *SCANNER), 'scanner-3d-noche': radar('b', *SCANNER_NOCHE, luz='.10'), 'camaras-3d': camaras(), 'wifi-3d': wifi(),
     'olumi-3d': olumi(), 'kliva-3d': kliva(),
 }
 if __name__ == '__main__':
+    for n in ('ondi-3d', 'scanner-3d'): open(n + '-chico.svg', 'w').write(chico(FAMILIA[n]))
     for n, s in FAMILIA.items():
         open(n + '.svg', 'w').write(s)
         open(n.replace('-3d', '-3d-ios') + '.svg', 'w').write(a_sangre(s))
