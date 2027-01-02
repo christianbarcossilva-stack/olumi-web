@@ -26,7 +26,7 @@ export function cuenta({ alertas, equipos, cortes, mes, ahora = Date.now() }) {
     luz: cortes ? { n: L.length, m: L.reduce((t, c) => t + c[1] - c[0], 0) / 6e4, L } : null }; }
 
 const veces = (n, u, v) => n + ' ' + (n === 1 ? u : v), que = e => e.x.equipo + (e.n > 1 ? ` y ${e.n - 1} más` : '');
-export const fraseLuz = l => !l ? '' : l.n ? `Se cortó la luz ${veces(l.n, 'vez', 'veces')}: ${dura(l.m)} en total.` : 'No se cortó la luz.';
+export const fraseLuz = l => !l ? '' : l.n ? `Se cortó la luz ${veces(l.n, 'vez', 'veces')}: ${dura(l.m)} en total.` : 'No se registraron cortes de luz.';
 // lo que se manda: asunto, texto (WhatsApp y correo simple) y el correo con formato
 export function correo(R, { cliente, empresa }) { const M = nombreMes(R.mes), n = R.I.length, larga = R.I.slice().sort((p, q) => q.b - q.a - p.b + p.a)[0];
   const red = R.disp == null ? 'Todavía no hay equipos para medir.' : `La red estuvo en línea el ${pct(R.disp)} del tiempo${R.estimado ? ', calculado sobre los equipos que tuvieron caídas' : `, sumando ${veces(R.nEq, 'equipo', 'equipos')}`}. ${n ? `Hubo ${veces(n, 'interrupción', 'interrupciones')}${n > 1 ? `; la más larga duró ${dura((larga.b - larga.a) / 6e4)}` : ` de ${dura((larga.b - larga.a) / 6e4)}`}.` : 'No hubo ninguna interrupción.'}`;
