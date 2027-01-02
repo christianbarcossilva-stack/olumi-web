@@ -525,3 +525,135 @@ deme2f|Kính
 5ws2v4|Trong mờ: nhìn thấy nền phía sau
 71t5zr|Bản thử nghiệm: hãy thử cả hai kiểu và cho chúng tôi biết giữ kiểu nào.
 ju454a|MAC riêng tư (điện thoại hoặc laptop)
+3qbnxv|Đã có trong báo cáo
+6jr1v4|Thêm vào báo cáo
+813x2e|Đang đo…
+b2u8oh|Thêm vài lượt nữa tôi sẽ cho biết tình hình.
+4xnb4p|Mọi thứ đều đến nơi
+dm1w8d|Không mất gì trên đường đi. Nếu thỉnh thoảng bị rớt, cứ để chạy cho đến khi xảy ra.
+dvy65k|Không đến được cả router
+3lejkr|Vấn đề ở bên trong: giữa máy tính này và router.
+1yu6fd|Kiểm tra cáp hoặc Wi-Fi, router có bật không và máy này có IP của mạng này không.
+3y6zxw|Router trả lời nhưng không ra ngoài được
+6k6qwo|Mạng nội bộ hoạt động. Đứt giữa router và nhà mạng.
+8569kw|Xem đèn internet của router hoặc ONT và cáp hoặc sợi quang đi vào. Nếu đều ổn, hãy gọi nhà mạng.
+9ny4a4|Đứt ở phía nhà mạng
+4rkoar|Mạng và router của bạn hoạt động: đứt bắt đầu từ chặng {n}.
+6fy8j5|Gọi nhà mạng và đưa kết quả này: thêm vào báo cáo.
+7wh6dr|Đích không trả lời ping nhưng vẫn có đó
+8prxd6|Nhiều thiết bị tắt ping. Trang web của nó trả lời nên không phải đứt mạng.
+57tyxc|Để xem có mất gói không, hãy thử 1.1.1.1.
+6ohxgx|Mất gói trong mạng của bạn
+53z1f1|Mất trước khi ra khỏi router: không phải do nhà mạng.
+1ti3fm|Dùng cáp: thử cáp và cổng khác. Dùng Wi-Fi: lại gần hơn hoặc xem «Kênh trống nhất».
+3xni5g|Mất gói ở phía nhà mạng
+2ry1f7|Mạng của bạn ổn. Bắt đầu mất ở chặng {n} và kéo dài đến cuối.
+1v76y1|Chỉ đích bị mất gói
+2cpjd1|Đường đi tốt đến cuối: thiết bị đó lỗi hoặc ít trả lời ping.
+c8n33a|Thử đích khác cho chắc.
+j5jvfp|Internet hoạt động, lỗi ở DNS
+14ivrm|Gói đến nơi nhưng máy này không tra được địa chỉ trang web.
+7c5mx3|Đổi DNS của router hoặc máy tính sang 1.1.1.1 hoặc 8.8.8.8.
+7ltycg|Độ trễ bắt đầu trong mạng của bạn
+8va1d8|Đến router đã quá lâu. Dùng cáp phải dưới 2 ms.
+dyd420|Nếu là Wi-Fi, lại gần hoặc đổi kênh. Nếu là cáp, xem có gì đang chiếm hết mạng không.
+56jnld|Đến nơi nhưng chậm
+5ylyaq|Không mất gì nhưng độ trễ xuất hiện ở chặng {n}.
+11nwd5|Nếu đích ở châu lục khác thì bình thường. Nếu không, hãy báo nhà mạng.
+ada48b|Đích
+ymhghy|Router của bạn
+ammyoa|Router khác
+8o7l95|Nhà mạng hoặc internet
+5btt1z|Đến đâu
+7mebtg|Bắt đầu
+74onli|Kiểm tra từng router giữa máy này và đích, mỗi giây một lần, và cho biết vấn đề ở mạng của bạn hay nhà mạng.
+76y6ri|Không trả lời
+26kapn|đứt ở đây
+hajiln|im lặng, không phải đứt
+76yto6|mất {p} %
+9c5i8n|không mất
+ap89md|lượt: {n}
+97dnaz|DNS không trả lời
+5gcpfx|(ẩn)
+7pgz8h|Các mạng xung quanh trên từng kênh
+7p7db0|mạng của bạn
+3yltlf|mạng khác: {n}
+200ggn|không có mạng khác
+40wiv5|Trống nhất là {c}
+a069cy|Đây là kênh dùng chung với radar (DFS): router có thể phải rời kênh.
+cvo3li|«{r}» đã ở kênh tốt ({c})
+6oobd0|Không cần đổi.
+awxgey|«{r}» ở kênh {c} ({n}).
+a1zzos|«{r}» ở kênh {c}, nằm giữa hai kênh: chồng lên mạng ở cả hai bên.
+b28fmw|Ở {c}: {n}.
+8abwgz|Đổi trong trang của router hoặc access point, phần Wi-Fi.
+4djpec|Đang nghe các mạng xung quanh…
+9qzag1|Lần đầu có thể mất vài giây.
+48uam8|Thiếu quyền vị trí
+1qlh5m|Hệ thống chỉ hiển thị mạng Wi-Fi cho chương trình có quyền này.
+2m589q|Windows: Cài đặt → Quyền riêng tư và bảo mật → Vị trí, bật và cho phép ứng dụng trên máy tính. Mac: Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Dịch vụ định vị → Ondi Scanner.
+57jot4|Không thấy mạng Wi-Fi nào
+3mjh6l|Máy này không có Wi-Fi hoặc đang tắt. Hãy bật: không cần kết nối mạng nào.
+6an16q|Băng tần
+a9ucop|Trên băng tần này: {n}
+97gav1|mạng khác: {n} · mạnh nhất, {s} dBm
+3b0zpx|của bạn
+9w5v2v|Từng mạng một
+5d96dt|Kênh
+ausz3t|Tín hiệu
+11xk8l|Máy này cho tín hiệu gần đúng.
+79gl71|Khi mạng đầy tải, phản hồi tăng từ {a} lên {b}.
+6w34m1|Liên kết kẹt ở 100 Mb/s
+7k55sv|Cả hai chiều gần đúng 100: một đoạn cáp đã thương lượng ở 100 thay vì 1000.
+w4gkjh|Thường do một cặp bấm lỗi, cáp 4 lõi hoặc cổng cũ. Thử cáp và cổng khác.
+4009el|Gigabit đầy đủ
+aegq7e|Cáp, cổng và hai máy tính hoạt động đúng như mong đợi.
+asrdjg|Một chiều kém hơn nhiều so với chiều kia
+84z8p5|{a} một chiều và {b} chiều kia.
+7nl6md|Dùng cáp: cáp và cổng khác. Dùng Wi-Fi: có thể do khoảng cách.
+cwmpbi|Tốc độ tốt
+a9tuvi|Dư sức cho camera, điện thoại và công việc. Nếu là cáp gigabit, phải trên 900.
+a3z26t|Tốc độ vừa đủ
+ary6e2|Với Wi-Fi là bình thường. Với cáp thì không: có gì đó làm chậm.
+57g2k7|Wi-Fi: thử gần hơn hoặc ở 5 GHz. Cáp: thử cáp và cổng khác.
+4dtixa|Rất chậm
+3kbceb|Như vậy camera và cuộc gọi sẽ bị ngắt.
+4zcpb5|Wi-Fi: lại gần access point hoặc thêm một cái. Cáp: thay cáp.
+51v91r|Từ máy tính đến điện thoại
+37q6fm|Từ máy kia đến máy này
+7qlppt|Từ điện thoại đến máy tính
+vbjtuq|Từ máy này đến máy kia
+dao8zi|Với {o}
+dsl90v|Đo Wi-Fi giữa điện thoại này và máy tính, không dùng internet. Hãy đứng ở nơi bạn muốn kiểm tra.
+87okd2|Đo từ đây
+8aklia|Đo lượng dữ liệu thực sự đi qua giữa hai máy cùng mạng, không dùng internet. Cả hai phải mở Ondi Scanner.
+cwao09|Trên một máy
+boah4t|Đang chờ. Trên máy kia chọn «{e}» và nhập mã này:
+3ymz83|Đã đo: {o}
+2zoh3r|Ngừng chờ
+2jkmx2|Chờ tối đa 10 phút và hiển thị mã.
+92so4r|Chờ đo
+14iicx|Nếu hệ thống hỏi có cho nhận kết nối không, chạm Cho phép (mạng riêng).
+dkbxqp|Trên máy kia
+ci67yb|IP của máy kia
+apemmu|Mã
+993awu|Đo
+35z5pl|Tìm máy đang chờ
+4fyd9m|Không máy nào trả lời. Nhập IP hiển thị trên máy kia.
+53nzjn|Đứt ở đâu?
+6tjq7u|Ở đâu
+8y40da|Mất
+7miecb|Kênh trống nhất
+216enp|Mạng
+6kjoai|Mạnh nhất
+9h6t4a|Tốc độ thực
+6gymhc|Internet đứt ở đâu, kênh Wi-Fi nào trống nhất và tốc độ thực của mạng
+7yegox|Chẩn đoán
+42t6fr|Chẩn đoán kết nối
+4rj0cj|Nhập IP hoặc tên, ví dụ 1.1.1.1 hoặc example.com.
+9h9kro|Không tìm thấy {h}: tên sai hoặc DNS không hoạt động. Thử 1.1.1.1.
+d1di7t|Chương trình khác đang dùng cổng đo. Đóng Ondi Scanner kia và thử lại.
+b8sg1f|Không trả lời. Kiểm tra máy kia đã bật «Chờ đo», cùng mạng và tường lửa của nó cho phép Ondi Scanner.
+5mi4eq|Mã không đúng. Xem mã hiển thị trên máy kia.
+2m1oop|Nhập IP của máy kia và mã 6 số mà nó hiển thị.
+bmumis|Kết nối với máy tính đã bị ngắt.

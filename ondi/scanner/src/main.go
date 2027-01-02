@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	VERSION = "1.9.4"
+	VERSION = "1.10.0"
 	PUERTO  = 47800
 )
 
@@ -401,6 +401,18 @@ func rutas(mux *http.ServeMux) {
 			pingHTTP(w, r)
 		}
 	})
+	// 1.10: Diagnóstico. El camino y el resumen, también desde el celular; la velocidad entre compus, solo desde la pantalla de la compu
+	for ruta, f := range map[string]http.HandlerFunc{"/api/camino": caminoHTTP, "/api/diagnostico": diagHTTP, "/api/velocidad": velocidadHTTP, "/api/velcel": velCelHTTP} {
+		mux.HandleFunc(ruta, func(w http.ResponseWriter, r *http.Request) {
+			if ruta == "/api/velocidad" && puertoLocal(r) == PUERTO_CEL {
+				http.NotFound(w, r)
+				return
+			}
+			if deLaUI(w, r) && (r.Method == http.MethodPost || ruta == "/api/velcel") {
+				f(w, r)
+			}
+		})
+	}
 	mux.HandleFunc("/api/idioma", func(w http.ResponseWriter, r *http.Request) {
 		if deLaUI(w, r) {
 			idiomaHTTP(w, r)

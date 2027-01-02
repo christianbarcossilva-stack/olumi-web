@@ -525,3 +525,135 @@ deme2f|Kaca
 5ws2v4|Tembus pandang: latar belakang terlihat
 71t5zr|Versi uji coba: coba kedua gaya dan beri tahu kami mana yang dipakai.
 ju454a|MAC privat (ponsel atau laptop)
+3qbnxv|Ada di laporan
+6jr1v4|Tambahkan ke laporan
+813x2e|Mengukur…
+b2u8oh|Beberapa putaran lagi, lalu saya beri tahu apa yang terjadi.
+4xnb4p|Semua sampai dengan baik
+dm1w8d|Tidak ada yang hilang di jalan. Jika kadang putus, biarkan berjalan sampai terjadi.
+dvy65k|Router pun tidak terjangkau
+3lejkr|Masalahnya di dalam: antara komputer ini dan router.
+1yu6fd|Periksa kabel atau Wi-Fi, router menyala, dan komputer ini punya IP dari jaringan ini.
+3y6zxw|Router menjawab, tetapi tidak bisa keluar
+6k6qwo|Jaringan dalam berfungsi. Putusnya di antara router dan operator.
+8569kw|Lihat lampu internet di router atau ONT dan kabel atau serat yang masuk. Jika semua baik, hubungi operator.
+9ny4a4|Putusnya di operator
+4rkoar|Jaringan dan router Anda berfungsi: putus mulai dari hop {n}.
+6fy8j5|Hubungi operator dan berikan hasil ini: tambahkan ke laporan.
+7wh6dr|Tujuan tidak menjawab ping, tetapi ada
+8prxd6|Banyak perangkat mematikannya. Halaman webnya menjawab, jadi bukan putus.
+57tyxc|Untuk melihat apakah ada yang hilang, coba 1.1.1.1.
+6ohxgx|Paket hilang di jaringan Anda
+53z1f1|Hilang sebelum keluar dari router: bukan operator.
+1ti3fm|Kabel: coba kabel dan port lain. Wi-Fi: mendekatlah atau lihat «Kanal paling kosong».
+3xni5g|Paket hilang di operator
+2ry1f7|Jaringan Anda baik. Kehilangan mulai di hop {n} dan berlanjut sampai akhir.
+1v76y1|Hanya tujuan yang kehilangan
+2cpjd1|Jalurnya baik sampai akhir: perangkat itu bermasalah, atau jarang menjawab ping.
+c8n33a|Coba tujuan lain untuk memastikan.
+j5jvfp|Internet berfungsi, yang gagal DNS
+14ivrm|Paket sampai, tetapi komputer ini tidak bisa mencari alamat situs.
+7c5mx3|Ganti DNS router atau komputer ke 1.1.1.1 atau 8.8.8.8.
+7ltycg|Keterlambatan mulai di jaringan Anda
+8va1d8|Mencapai router saja sudah terlalu lama. Lewat kabel harus di bawah 2 ms.
+dyd420|Jika Wi-Fi, mendekatlah atau ganti kanal. Jika kabel, lihat apakah ada yang memakai seluruh jaringan.
+56jnld|Sampai, tetapi lambat
+5ylyaq|Tidak ada yang hilang, tetapi keterlambatan muncul di hop {n}.
+11nwd5|Jika tujuan di benua lain, itu normal. Jika tidak, beri tahu operator.
+ada48b|Tujuan
+ymhghy|Router Anda
+ammyoa|Router lain
+8o7l95|Operator atau internet
+5btt1z|Sampai mana
+7mebtg|Mulai
+74onli|Memeriksa setiap router antara komputer ini dan tujuan, sekali per detik, dan memberi tahu apakah masalahnya di jaringan Anda atau operator.
+76y6ri|Tidak menjawab
+26kapn|putus di sini
+hajiln|diam, bukan putus
+76yto6|hilang {p} %
+9c5i8n|tidak ada yang hilang
+ap89md|putaran: {n}
+97dnaz|DNS tidak menjawab
+5gcpfx|(tersembunyi)
+7pgz8h|Jaringan sekitar di setiap kanal
+7p7db0|jaringan Anda
+3yltlf|jaringan lain: {n}
+200ggn|tanpa jaringan lain
+40wiv5|Yang paling kosong {c}
+a069cy|Kanal ini dipakai bersama radar (DFS): router mungkin harus meninggalkannya.
+cvo3li|«{r}» sudah di kanal yang baik ({c})
+6oobd0|Tidak perlu diganti.
+awxgey|«{r}» di kanal {c} ({n}).
+a1zzos|«{r}» di kanal {c}, di tengah dua kanal: bertumpuk dengan jaringan di kedua sisi.
+b28fmw|Di {c}: {n}.
+8abwgz|Ganti di halaman router atau access point, pada bagian Wi-Fi.
+4djpec|Mendengarkan jaringan sekitar…
+9qzag1|Pertama kali bisa butuh beberapa detik.
+48uam8|Izin lokasi belum ada
+1qlh5m|Sistem hanya menampilkan jaringan Wi-Fi ke program yang punya izin.
+2m589q|Windows: Pengaturan → Privasi & keamanan → Lokasi, nyalakan dan izinkan aplikasi desktop. Mac: Pengaturan Sistem → Privasi & Keamanan → Layanan Lokasi → Ondi Scanner.
+57jot4|Tidak terlihat jaringan Wi-Fi
+3mjh6l|Komputer ini tidak punya Wi-Fi, atau mati. Nyalakan: tidak perlu tersambung ke jaringan.
+6an16q|Pita
+a9ucop|Di pita ini: {n}
+97gav1|jaringan lain: {n} · terkuat, {s} dBm
+3b0zpx|milik Anda
+9w5v2v|Jaringan, satu per satu
+5d96dt|Kanal
+ausz3t|Sinyal
+11xk8l|Komputer ini memberi sinyal perkiraan.
+79gl71|Saat jaringan penuh, respons naik dari {a} ke {b}.
+6w34m1|Tautan tertahan di 100 Mb/s
+7k55sv|Kedua arah hampir tepat 100: sebagian kabel bernegosiasi di 100, bukan 1000.
+w4gkjh|Biasanya pasangan yang salah krimping, kabel 4 kawat, atau port lama. Coba kabel dan port lain.
+4009el|Gigabit penuh
+aegq7e|Kabel, port, dan kedua komputer bekerja semestinya.
+asrdjg|Satu arah jauh lebih buruk
+84z8p5|{a} di satu arah dan {b} di arah lain.
+7nl6md|Kabel: kabel dan port lain. Wi-Fi: mungkin jaraknya.
+cwmpbi|Kecepatan baik
+a9tuvi|Lebih dari cukup untuk kamera, telepon, dan kerja. Dengan kabel gigabit seharusnya di atas 900.
+a3z26t|Kecepatan pas-pasan
+ary6e2|Di Wi-Fi ini umum. Di kabel tidak: ada yang memperlambat.
+57g2k7|Wi-Fi: coba lebih dekat atau di 5 GHz. Kabel: coba kabel dan port lain.
+4dtixa|Sangat lambat
+3kbceb|Begini kamera dan panggilan akan putus.
+4zcpb5|Wi-Fi: dekati access point atau tambah satu. Kabel: ganti.
+51v91r|Komputer ke ponsel
+37q6fm|Dari yang lain ke sini
+7qlppt|Ponsel ke komputer
+vbjtuq|Dari sini ke yang lain
+dao8zi|Dengan {o}
+dsl90v|Mengukur Wi-Fi antara ponsel ini dan komputer, tanpa internet. Berdirilah di tempat yang ingin Anda periksa.
+87okd2|Ukur dari sini
+8aklia|Mengukur berapa yang benar-benar lewat antara dua komputer di jaringan yang sama, tanpa internet. Keduanya harus membuka Ondi Scanner.
+cwao09|Di satu komputer
+boah4t|Sedang menunggu. Di komputer lain pilih «{e}» dan masukkan kode ini:
+3ymz83|Diukur oleh: {o}
+2zoh3r|Berhenti menunggu
+2jkmx2|Menunggu hingga 10 menit dan menampilkan kode.
+92so4r|Tunggu pengukuran
+14iicx|Jika sistem bertanya apakah boleh menerima koneksi, ketuk Izinkan (jaringan privat).
+dkbxqp|Di yang lain
+ci67yb|IP yang lain
+apemmu|Kode
+993awu|Ukur
+35z5pl|Cari komputer yang menunggu
+4fyd9m|Tidak ada yang menjawab. Ketik IP yang ditampilkan yang lain.
+53nzjn|Di mana putusnya?
+6tjq7u|Di mana
+8y40da|Hilang
+7miecb|Kanal paling kosong
+216enp|Jaringan
+6kjoai|Terkuat
+9h6t4a|Kecepatan nyata
+6gymhc|Di mana internet putus, kanal Wi-Fi mana yang paling kosong, dan kecepatan nyata jaringan
+7yegox|Diagnostik
+42t6fr|Diagnostik koneksi
+4rj0cj|Masukkan IP atau nama, misalnya 1.1.1.1 atau example.com.
+9h9kro|{h} tidak ditemukan: namanya salah atau DNS tidak berfungsi. Coba 1.1.1.1.
+d1di7t|Program lain memakai port pengukuran. Tutup Ondi Scanner yang lain dan coba lagi.
+b8sg1f|Tidak menjawab. Pastikan «Tunggu pengukuran» aktif di komputer lain, keduanya di jaringan yang sama, dan firewall-nya mengizinkan Ondi Scanner.
+5mi4eq|Kodenya bukan itu. Lihat yang ditampilkan komputer lain.
+2m1oop|Masukkan IP komputer lain dan kode 6 angka yang ditampilkannya.
+bmumis|Koneksi dengan komputer terputus.

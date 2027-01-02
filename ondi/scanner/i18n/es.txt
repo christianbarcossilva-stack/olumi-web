@@ -71,15 +71,10 @@ dk1eh2|Copiar IP
 9p73cs|Sin boca conocida
 1cfm6c|{n} para revisar
 4hch65|Nada para revisar a la vista
+3gemuv|Solo lectura: no entra a los equipos ni prueba contraseñas
 d4zklz|Revisión
 bbtlgh|Filtrar por revisión
-3gemuv|Solo lectura: no entra a los equipos ni prueba contraseñas
-5ysmto|Equipos
 aejx3g|La red
-5gf76v|Bien
-2rdsuf|Para revisar
-by93h5|Crítico
-3boe31|Sin revisar
 43cidj|Su página
 bmysid|{n} equipos en {s} s
 3bxz66|cámaras y equipos que se anuncian
@@ -212,7 +207,132 @@ bj5opr|Sin cable
 bl2i2d|Sin equipo PoE
 axf8pv|Apagado
 7ly7kv|Falla
+3qbnxv|Está en el informe
+6jr1v4|Sumar al informe
+813x2e|Midiendo…
+b2u8oh|Con unas vueltas más te digo qué pasa.
+4xnb4p|Todo llega bien
+dm1w8d|No se pierde nada en el camino. Si se corta cada tanto, dejalo corriendo hasta que pase.
+dvy65k|No llega ni a tu router
+3lejkr|El problema está acá adentro: entre esta compu y el router.
+1yu6fd|Revisá el cable o el wifi, que el router esté prendido y que esta compu tenga una IP de esta red.
+3y6zxw|Tu router contesta, pero de ahí no sale
+6k6qwo|La red de adentro anda. Se corta entre tu router y el operador.
+8569kw|Mirá la luz de internet del router o de la ONT y el cable o la fibra que llega. Si está todo bien, llamá al operador.
+9ny4a4|Se corta en el operador
+4rkoar|Tu red y tu router andan: el corte está a partir del salto {n}.
+6fy8j5|Llamá al operador y pasale este resultado: sumalo al informe.
+7wh6dr|El destino no contesta el ping, pero está
+8prxd6|Muchos equipos lo tienen apagado. Su página contesta, así que no es un corte.
+57tyxc|Para ver si se pierde algo, probá con 1.1.1.1.
+6ohxgx|Se pierden paquetes en tu red
+53z1f1|Ya se pierden antes de salir del router: no es el operador.
+1ti3fm|Por cable: probá otro cable y otra boca. Por wifi: acercate o mirá «Canal más libre».
+3xni5g|Se pierden paquetes en el operador
+2ry1f7|Tu red anda bien. Se empieza a perder en el salto {n} y sigue hasta el final.
+1v76y1|Solo pierde el destino
+2cpjd1|El camino anda bien hasta el final: el que falla es ese equipo, o contesta poco el ping.
+c8n33a|Probá con otro destino para estar seguro.
+j5jvfp|Internet anda, lo que falla es el DNS
+14ivrm|Los paquetes llegan, pero esta compu no puede averiguar la dirección de las páginas.
+7c5mx3|Cambiá el DNS del router o de la compu por 1.1.1.1 o 8.8.8.8.
+7ltycg|La demora empieza en tu red
+8va1d8|Llegar al router ya tarda demasiado. Por cable tiene que ser menos de 2 ms.
+dyd420|Si es wifi, acercate o cambiá de canal. Si es cable, mirá si hay algo usando toda la red.
+56jnld|Llega, pero tarda
+5ylyaq|No se pierde nada, pero la demora aparece en el salto {n}.
+11nwd5|Si el destino está en otro continente es normal. Si no, avisale al operador.
+ada48b|Destino
+ymhghy|Tu router
+ammyoa|Otro router
+8o7l95|Operador o internet
+5btt1z|Hasta dónde
+7mebtg|Empezar
+74onli|Recorre cada router que hay entre esta compu y el destino, una vez por segundo, y te dice si el problema es de tu red o del operador.
+3qo8sm|Esta compu
+76y6ri|No contesta
+26kapn|se corta acá
+hajiln|no avisa, no es un corte
+76yto6|pierde {p} %
+9c5i8n|no pierde
+ap89md|vueltas: {n}
+97dnaz|el DNS no contesta
+5gcpfx|(oculta)
+7pgz8h|Las redes de alrededor en cada canal
+7p7db0|tu red
+3yltlf|otras redes: {n}
+200ggn|sin otras redes
+40wiv5|El más libre es el {c}
+a069cy|Es un canal compartido con radares (DFS): el router puede tener que dejarlo.
+cvo3li|«{r}» ya está en un buen canal ({c})
+6oobd0|No hace falta cambiarlo.
+awxgey|«{r}» está en el {c} ({n}).
+a1zzos|«{r}» está en el {c}, a mitad de camino entre dos: se pisa con las redes de los dos lados.
+b28fmw|En el {c}: {n}.
+8abwgz|Se cambia en la página del router o del access point, en la parte de wifi.
+4djpec|Escuchando las redes de alrededor…
+9qzag1|La primera vez puede tardar unos segundos.
+48uam8|Falta el permiso de ubicación
+1qlh5m|El sistema solo muestra las redes wifi a los programas que lo tienen.
+2m589q|En Windows: Configuración → Privacidad y seguridad → Ubicación, prendela y dejá que la usen las aplicaciones de escritorio. En la Mac: Ajustes del Sistema → Privacidad y seguridad → Localización → Ondi Scanner.
+57jot4|No se ve ninguna red wifi
+3mjh6l|Esta compu no tiene wifi, o está apagado. Prendelo: no hace falta conectarse a ninguna red.
+6an16q|Banda
+a9ucop|En esta banda: {n}
+97gav1|otras redes: {n} · la más fuerte, {s} dBm
+3b0zpx|la tuya
+9w5v2v|Las redes, una por una
+b7q27s|Red
+5d96dt|Canal
+ausz3t|Señal
+11xk8l|Esta compu da la señal aproximada.
+79gl71|Con la red llena, la respuesta pasa de {a} a {b}.
+6w34m1|El enlace está trabado en 100 Mb/s
+7k55sv|Los dos sentidos dan casi 100 justos: alguna parte del cable negoció a 100 y no a 1000.
+w4gkjh|Suele ser un par mal crimpado, un cable de 4 hilos o una boca vieja. Probá con otro cable y otra boca.
+4009el|Gigabit completo
+aegq7e|El cable, las bocas y las dos compus rinden lo que tienen que rendir.
+asrdjg|Un sentido anda mucho peor que el otro
+84z8p5|{a} de un lado y {b} del otro.
+7nl6md|Por cable: otro cable y otra boca. Por wifi: puede ser la distancia.
+cwmpbi|Buena velocidad
+a9tuvi|Alcanza de sobra para cámaras, telefonía y trabajar. Si es por cable gigabit, tendría que dar más de 900.
+a3z26t|Velocidad justa
+ary6e2|Por wifi es común. Por cable no: hay algo que frena.
+57g2k7|Por wifi, probá más cerca o en 5 GHz. Por cable, probá otro cable y otra boca.
+4dtixa|Muy lenta
+3kbceb|Así se van a cortar las cámaras y las llamadas.
+4zcpb5|Por wifi, acercate al access point o sumá uno. Por cable, cambialo.
+51v91r|La compu al celular
+37q6fm|De la otra a esta
+7qlppt|El celular a la compu
+vbjtuq|De esta a la otra
+60goar|Respuesta
+dao8zi|Contra {o}
+dsl90v|Mide el wifi entre este celular y la compu, sin usar internet. Parate donde quieras saber si llega bien.
+87okd2|Medir desde acá
+8aklia|Mide cuánto pasa de verdad entre dos compus de la misma red, sin usar internet. Las dos tienen que tener abierto Ondi Scanner.
+cwao09|En una compu
+boah4t|Está esperando. En la otra compu elegí «{e}» y poné este código:
+3ymz83|Midió: {o}
+2zoh3r|Dejar de esperar
+2jkmx2|Queda esperando hasta 10 minutos y muestra un código.
+92so4r|Esperar la medición
+14iicx|Si el sistema pregunta si puede recibir conexiones, tocá Permitir (redes privadas).
+dkbxqp|En la otra
+ci67yb|IP de la otra
+apemmu|Código
+993awu|Medir
+35z5pl|Buscar compus que esperan
+4fyd9m|Ninguna contestó. Escribí la IP que muestra la otra.
+53nzjn|¿Dónde se corta?
 d8t692|Equipo
+6tjq7u|Dónde
+8y40da|Perdidos
+7miecb|Canal más libre
+216enp|Redes
+6kjoai|La más fuerte
+9h6t4a|Velocidad real
 chwnlz|Sin enlace
 3ler9k|Sin PoE
 b21ysx|Frente de {x}
@@ -237,6 +357,9 @@ clthzx|Celular o tablet
 43vcag|Nuevos
 6vqefw|Cambiaron de IP
 5co0os|Ya no responden
+by93h5|Crítico
+2rdsuf|Para revisar
+5gf76v|Bien
 dqfc1x|Cámara domo
 6silkv|Cámara torreta
 8z6by7|Cámara bullet
@@ -250,7 +373,7 @@ h8nmr3|Mac
 dqq2s5|Tablet
 56s38x|Televisor o Chromecast
 6lso69|Impresión
-3qo8sm|Esta compu
+3boe31|Sin revisar
 5aku3o|versión
 44za60|Apariencia
 3i9bg1|Cerrar Ondi Scanner
@@ -279,6 +402,8 @@ b10z4e|Buscar servicios
 8icz5f|Buscar cámaras
 8v2l0l|Lee los switches y el router por SNMP: VLAN, en qué boca está cada equipo y las otras redes
 e0va4d|Switches y VLAN
+6gymhc|Dónde se corta internet, qué canal de wifi está más libre y la velocidad real de la red
+7yegox|Diagnóstico
 cyon4u|Importar una lista de IPs (TXT o CSV, con comentarios)
 70bn7n|Importar una lista de IPs
 7sm017|Un lugar es un cliente o un sitio con su red. Al volver a escanearlo, Ondi Scanner te dice qué equipos son nuevos, cuáles cambiaron de IP y cuáles faltan. Las notas de cada equipo quedan guardadas en el lugar.
@@ -297,6 +422,7 @@ a5qixh|Clave
 cjkhqz|Cifrado
 dcyepz|Ninguno
 ckvmyq|Clave de cifrado
+5ysmto|Equipos
 d6w6ry|Los del escaneo (o la IP del switch y del router)
 dp2uqg|Recordar en esta compu (cifrada)
 yzlr6f|¿En qué boca estoy?
@@ -305,7 +431,6 @@ wzkq09|Filtrar por tipo
 927yr2|Cómo ver los equipos
 ci2f6h|Lista
 alqruh|Íconos
-b7q27s|Red
 3xl4at|Buscar: IP, nombre, marca, MAC, VLAN, servicio…
 3q1liy|Buscar en todos los datos
 73jav2|Copia las IPs de la lista (con el filtro que tengas)
@@ -319,7 +444,6 @@ c3z17h|Copiar IPs
 5ymaxf|Tipo
 c3vt36|Marca
 ycy8py|VLAN · boca
-60goar|Respuesta
 a8cs77|Todos los equipos de la red, en segundos
 62gjpu|Cámaras, grabadores, routers, access points, impresoras y compus: con su IP, nombre, fabricante, MAC y qué servicios tienen. Gratis y sin instalar nada.
 681yij|Escanear mi red
@@ -341,6 +465,7 @@ apjyua|Ese código no es. Fijate el que muestra la compu.
 ayxpue|Código de 6 números
 6fqq5q|Entrar
 rpjqav|Lo más fácil es escanear el código QR de la compu con la cámara del teléfono.
+42t6fr|Diagnóstico de la conexión
 2f0zkz|Este informe venció. Armalo de nuevo desde Ondi Scanner.
 cqc5fb|Relevamiento de red
 8a7wuf|Guardar como PDF o imprimir
@@ -525,3 +650,10 @@ cznghp|el equipo no reconoce su propio identificador
 2co0th|BER cortado
 9oi5n8|no contesta
 15b3d5|no autorizado
+4rj0cj|Poné una IP o un nombre, por ejemplo 1.1.1.1 o ejemplo.com.
+9h9kro|No se encontró {h}: o el nombre está mal o no anda el DNS. Probá con 1.1.1.1.
+d1di7t|Otro programa está usando el puerto de la medición. Cerrá el otro Ondi Scanner y probá de nuevo.
+b8sg1f|No contesta. Fijate que en la otra compu esté puesto «Esperar la medición», que estén en la misma red y que su firewall deje entrar a Ondi Scanner.
+5mi4eq|Ese código no es. Fijate el que muestra la otra compu.
+2m1oop|Poné la IP de la otra compu y el código de 6 números que muestra.
+bmumis|Se cortó la conexión con la compu.

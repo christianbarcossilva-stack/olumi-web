@@ -525,3 +525,135 @@ deme2f|Verre
 5ws2v4|Translucide : on voit le fond
 71t5zr|Version de test : essayez les deux styles et dites-nous lequel garder.
 ju454a|MAC privée (téléphone ou portable)
+3qbnxv|Dans le rapport
+6jr1v4|Ajouter au rapport
+813x2e|Mesure en cours…
+b2u8oh|Encore quelques tours et je vous dis ce qui se passe.
+4xnb4p|Tout passe bien
+dm1w8d|Rien ne se perd en chemin. Si ça coupe de temps en temps, laissez tourner jusqu’à ce que ça arrive.
+dvy65k|Votre routeur n’est même pas atteint
+3lejkr|Le problème est ici : entre cet ordinateur et le routeur.
+1yu6fd|Vérifiez le câble ou le Wi-Fi, que le routeur est allumé et que cet ordinateur a une IP de ce réseau.
+3y6zxw|Votre routeur répond, mais rien n’en sort
+6k6qwo|Le réseau interne fonctionne. La coupure est entre votre routeur et l’opérateur.
+8569kw|Regardez le voyant internet du routeur ou de l’ONT et le câble ou la fibre qui arrive. Si tout va bien, appelez l’opérateur.
+9ny4a4|La coupure est chez l’opérateur
+4rkoar|Votre réseau et votre routeur fonctionnent : la coupure commence au saut {n}.
+6fy8j5|Appelez l’opérateur et donnez-lui ce résultat : ajoutez-le au rapport.
+7wh6dr|La destination ne répond pas au ping, mais elle est là
+8prxd6|Beaucoup d’équipements l’ont désactivé. Sa page répond, ce n’est donc pas une coupure.
+57tyxc|Pour voir si quelque chose se perd, essayez 1.1.1.1.
+6ohxgx|Des paquets se perdent dans votre réseau
+53z1f1|Ils se perdent avant de sortir du routeur : ce n’est pas l’opérateur.
+1ti3fm|En filaire : essayez un autre câble et un autre port. En Wi-Fi : rapprochez-vous ou regardez « Canal le plus libre ».
+3xni5g|Des paquets se perdent chez l’opérateur
+2ry1f7|Votre réseau va bien. La perte commence au saut {n} et continue jusqu’au bout.
+1v76y1|Seule la destination perd des paquets
+2cpjd1|Le chemin est bon jusqu’au bout : c’est cet équipement qui échoue, ou il répond peu au ping.
+c8n33a|Essayez une autre destination pour en être sûr.
+j5jvfp|Internet fonctionne, c’est le DNS qui échoue
+14ivrm|Les paquets arrivent, mais cet ordinateur ne trouve pas l’adresse des sites.
+7c5mx3|Changez le DNS du routeur ou de l’ordinateur pour 1.1.1.1 ou 8.8.8.8.
+7ltycg|Le retard commence dans votre réseau
+8va1d8|Atteindre le routeur prend déjà trop de temps. En filaire, il faut moins de 2 ms.
+dyd420|En Wi-Fi, rapprochez-vous ou changez de canal. En filaire, vérifiez si quelque chose occupe tout le réseau.
+56jnld|Ça arrive, mais lentement
+5ylyaq|Rien ne se perd, mais le retard apparaît au saut {n}.
+11nwd5|Si la destination est sur un autre continent, c’est normal. Sinon, prévenez l’opérateur.
+ada48b|Destination
+ymhghy|Votre routeur
+ammyoa|Autre routeur
+8o7l95|Opérateur ou internet
+5btt1z|Jusqu’où
+7mebtg|Démarrer
+74onli|Parcourt chaque routeur entre cet ordinateur et la destination, une fois par seconde, et dit si le problème vient de votre réseau ou de l’opérateur.
+76y6ri|Ne répond pas
+26kapn|coupé ici
+hajiln|muet, pas une coupure
+76yto6|perd {p} %
+9c5i8n|aucune perte
+ap89md|tours : {n}
+97dnaz|le DNS ne répond pas
+5gcpfx|(masqué)
+7pgz8h|Les réseaux voisins sur chaque canal
+7p7db0|votre réseau
+3yltlf|autres réseaux : {n}
+200ggn|aucun autre réseau
+40wiv5|Le plus libre est le {c}
+a069cy|C’est un canal partagé avec des radars (DFS) : le routeur peut devoir le quitter.
+cvo3li|« {r} » est déjà sur un bon canal ({c})
+6oobd0|Inutile de le changer.
+awxgey|« {r} » est sur le {c} ({n}).
+a1zzos|« {r} » est sur le {c}, entre deux canaux : il chevauche les réseaux des deux côtés.
+b28fmw|Sur le {c} : {n}.
+8abwgz|Cela se change sur la page du routeur ou du point d’accès, dans la partie Wi-Fi.
+4djpec|Écoute des réseaux voisins…
+9qzag1|La première fois peut prendre quelques secondes.
+48uam8|Il manque l’autorisation de localisation
+1qlh5m|Le système ne montre les réseaux Wi-Fi qu’aux programmes qui l’ont.
+2m589q|Sous Windows : Paramètres → Confidentialité et sécurité → Localisation, activez-la et autorisez les applications de bureau. Sur Mac : Réglages Système → Confidentialité et sécurité → Service de localisation → Ondi Scanner.
+57jot4|Aucun réseau Wi-Fi visible
+3mjh6l|Cet ordinateur n’a pas de Wi-Fi, ou il est éteint. Allumez-le : inutile de se connecter à un réseau.
+6an16q|Bande
+a9ucop|Sur cette bande : {n}
+97gav1|autres réseaux : {n} · le plus fort, {s} dBm
+3b0zpx|le vôtre
+9w5v2v|Les réseaux, un par un
+5d96dt|Canal
+ausz3t|Signal
+11xk8l|Cet ordinateur donne un signal approximatif.
+79gl71|Réseau chargé, la réponse passe de {a} à {b}.
+6w34m1|Le lien est bloqué à 100 Mb/s
+7k55sv|Les deux sens donnent presque exactement 100 : une partie du câblage a négocié à 100 et non à 1000.
+w4gkjh|C’est souvent une paire mal sertie, un câble à 4 fils ou un vieux port. Essayez un autre câble et un autre port.
+4009el|Gigabit complet
+aegq7e|Le câble, les ports et les deux ordinateurs donnent ce qu’ils doivent.
+asrdjg|Un sens est bien pire que l’autre
+84z8p5|{a} dans un sens et {b} dans l’autre.
+7nl6md|En filaire : un autre câble et un autre port. En Wi-Fi : c’est peut-être la distance.
+cwmpbi|Bonne vitesse
+a9tuvi|Largement assez pour les caméras, la téléphonie et le travail. En câble gigabit, il faudrait plus de 900.
+a3z26t|Vitesse juste
+ary6e2|En Wi-Fi c’est courant. En filaire non : quelque chose freine.
+57g2k7|En Wi-Fi, essayez de plus près ou en 5 GHz. En filaire, un autre câble et un autre port.
+4dtixa|Très lent
+3kbceb|Ainsi, les caméras et les appels vont couper.
+4zcpb5|En Wi-Fi, rapprochez-vous du point d’accès ou ajoutez-en un. En filaire, changez le câble.
+51v91r|De l’ordinateur au téléphone
+37q6fm|De l’autre vers celui-ci
+7qlppt|Du téléphone à l’ordinateur
+vbjtuq|De celui-ci vers l’autre
+dao8zi|Avec {o}
+dsl90v|Mesure le Wi-Fi entre ce téléphone et l’ordinateur, sans utiliser internet. Placez-vous là où vous voulez vérifier.
+87okd2|Mesurer d’ici
+8aklia|Mesure ce qui passe vraiment entre deux ordinateurs du même réseau, sans utiliser internet. Ondi Scanner doit être ouvert sur les deux.
+cwao09|Sur un ordinateur
+boah4t|En attente. Sur l’autre ordinateur, choisissez « {e} » et saisissez ce code :
+3ymz83|Mesuré par : {o}
+2zoh3r|Ne plus attendre
+2jkmx2|Attend jusqu’à 10 minutes et affiche un code.
+92so4r|Attendre la mesure
+14iicx|Si le système demande s’il peut recevoir des connexions, touchez Autoriser (réseaux privés).
+dkbxqp|Sur l’autre
+ci67yb|IP de l’autre
+apemmu|Code
+993awu|Mesurer
+35z5pl|Chercher les ordinateurs en attente
+4fyd9m|Aucun n’a répondu. Saisissez l’IP affichée sur l’autre.
+53nzjn|Où ça coupe ?
+6tjq7u|Où
+8y40da|Perdus
+7miecb|Canal le plus libre
+216enp|Réseaux
+6kjoai|Le plus fort
+9h6t4a|Vitesse réelle
+6gymhc|Où internet coupe, quel canal Wi-Fi est le plus libre et la vitesse réelle du réseau
+7yegox|Diagnostic
+42t6fr|Diagnostic de la connexion
+4rj0cj|Saisissez une IP ou un nom, par exemple 1.1.1.1 ou exemple.com.
+9h9kro|{h} introuvable : le nom est faux ou le DNS ne fonctionne pas. Essayez 1.1.1.1.
+d1di7t|Un autre programme utilise le port de mesure. Fermez l’autre Ondi Scanner et réessayez.
+b8sg1f|Pas de réponse. Vérifiez que « Attendre la mesure » est activé sur l’autre ordinateur, qu’ils sont sur le même réseau et que son pare-feu laisse entrer Ondi Scanner.
+5mi4eq|Ce n’est pas le bon code. Regardez celui de l’autre ordinateur.
+2m1oop|Saisissez l’IP de l’autre ordinateur et le code à 6 chiffres affiché.
+bmumis|La connexion avec l’ordinateur a été coupée.

@@ -3,12 +3,24 @@
 El programa es uno solo (Go, `src/`) con su pantalla adentro (`src/ui/`). Se baja como Ondi Scanner, Ondi Cámaras u Ondi Wifi
 (la «puerta» la decide el nombre del archivo, ver `puerta()` en `src/main.go`). Se arma con `armar/armar.sh`.
 
-- Publicada: la que baja la gente (`descargas/`, hoy **1.9.4**, 29/12, con el «sí» de Christian). Versión de prueba aparte: `descargas/prueba/` (quedó en 1.9.4, igual a la publicada: su página lleva
+- Publicada: la que baja la gente (`descargas/`, hoy **1.10.0**, 1/1/2027, con el «sí» de Christian). Versión de prueba aparte: `descargas/prueba/` (quedó en la 1.9.4: su página lleva
   a la pública hasta que haya otra para probar) y el workflow «Ondi Scanner · versión de prueba» (`.github/workflows/scanner-prueba.yml`), que la
   abre y corre las pruebas en Mac (Apple e Intel), Windows y Linux. Armarla:
   `BETA=escaneo CANAL=prueba SOLO=scanner sh armar/armar.sh descargas/prueba`
 - Pasar la de prueba a publicada (solo con el «sí» de Christian): armar sin `CANAL` en `descargas/` y subir la versión en
   `descargas/version.json` (el aviso de versión nueva de los programas viejos sale de ahí).
+
+## 1.10.0 (publicada, 1/1/2027): Diagnóstico (Christian 1/1: «ya armarlo y ya ponerlo para la versión final»)
+
+Botón «Diagnóstico» con tres pestañas; cada resultado se puede sumar al informe. También andan desde el celular.
+- **¿Dónde se corta?** (`src/camino.go`, `/api/camino`): mira cada router hasta el destino una vez por segundo y dice si falla la red, el router o el
+  operador (`veredicto`). Sin administrador: `IcmpSendEcho` en Windows, `traceroute` del sistema en la Mac y el aviso de error del socket de ping en Linux.
+- **Canal más libre**: las redes de alrededor por canal, con lo que ya leía `/api/wifi`. En la Mac y en Windows hace falta el permiso de Ubicación.
+- **Velocidad real** (`src/velocidad.go`): entre dos compus (puerto 47811, código de 6 números, solo IP privadas, se cierra a los 10 minutos o a los
+  cinco códigos malos) o entre el celular y la compu. No usa internet.
+- Pruebas: `camino_test.go`, `servidor/pruebas/scanner/diagnostico.js`. En los Windows de GitHub el ping no sale a internet (tampoco el de `tracert`):
+  se comprobó contra `tracert` en una red armada con Docker.
+- **Armar siempre con Go 1.27.5 o más nuevo** (`go version descargas/OndiScanner.exe` lo muestra): los más viejos no tienen los arreglos de seguridad.
 
 ## 1.9.4 (publicada, 29/12): actualizar es abrir la nueva (Christian 29/12: «prepara el arreglo… todo tiene que ser fácil para usuario»)
 

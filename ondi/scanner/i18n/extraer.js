@@ -16,12 +16,12 @@ function llamadas(txt, nombres, de) {
       if (c === '`') { let j = i + 1; while (txt[j] !== '`') j += txt[j] === '\\' ? 2 : 1; i = j; continue; }
       if ('([{'.includes(c)) prof++; else if (')]}'.includes(c)) { if (!prof) break; prof--; } else if (c === ',' && !prof) break; }
     lits.forEach(s => sumar(s, de)); } }
-for (const f of ['app.js', 'red.js', 'traducir.js']) llamadas(fs.readFileSync(path.join(UI, f), 'utf8'), ['t', 'tS'], f);
+for (const f of ['app.js', 'red.js', 'diag.js', 'traducir.js']) llamadas(fs.readFileSync(path.join(UI, f), 'utf8'), ['t', 'tS'], f);
 llamadas(fs.readFileSync(VIS, 'utf8'), ['tr'], 'visual.js');
 // los mapas que se traducen al usarlos (t(TIPN[x]), tr(nombreForma[k])…): sus valores
 const valores = (txt, nombre, de) => { const m = new RegExp('const ' + nombre + ' = ([\\[{][\\s\\S]*?[\\]}]);\\n').exec(txt); if (!m) throw new Error('no está ' + nombre); for (const x of m[1].matchAll(/(?:\w+: |\['\w+', )'([^']+)'/g)) sumar(x[1], de); };
 const app = fs.readFileSync(path.join(UI, 'app.js'), 'utf8'), vis = fs.readFileSync(VIS, 'utf8');
-['TIPN', 'TIPP', 'EST', 'SEMN'].forEach(n => valores(app, n, 'app.js ' + n)); ['nombreForma'].forEach(n => valores(vis, n, 'visual.js ' + n)); sumar('Impresión', 'visual.js SERV'); sumar('Esta compu', 'visual.js DISP');
+['TIPN', 'TIPP', 'EST', 'SEMN'].forEach(n => valores(app, n, 'app.js ' + n)); ['nombreForma'].forEach(n => valores(vis, n, 'visual.js ' + n)); sumar('Impresión', 'visual.js SERV'); sumar('Esta compu', 'visual.js DISP'); sumar('Sin revisar', 'app.js NE');
 // el HTML: los textos, los placeholder/title/aria-label y los párrafos enteros (data-th)
 const html = fs.readFileSync(path.join(UI, 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
 const tok = html.match(/<[^>]+>|[^<]+/g); let saltar = 0;

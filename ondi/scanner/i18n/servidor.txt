@@ -49,3 +49,11 @@ BER: largo inválido
 BER cortado
 no contesta
 no autorizado
+# 1.10: diagnóstico (camino.go, velocidad.go)
+Poné una IP o un nombre, por ejemplo 1.1.1.1 o ejemplo.com.
+No se encontró {h}: o el nombre está mal o no anda el DNS. Probá con 1.1.1.1.
+Otro programa está usando el puerto de la medición. Cerrá el otro Ondi Scanner y probá de nuevo.
+No contesta. Fijate que en la otra compu esté puesto «Esperar la medición», que estén en la misma red y que su firewall deje entrar a Ondi Scanner.
+Ese código no es. Fijate el que muestra la otra compu.
+Poné la IP de la otra compu y el código de 6 números que muestra.
+Se cortó la conexión con la compu.

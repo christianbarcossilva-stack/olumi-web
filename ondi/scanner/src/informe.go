@@ -194,6 +194,7 @@ h3{font-size:14px;margin:18px 0 2px}.fr{background:#0E1114;border-radius:6px;pad
 		b.WriteString(`<h2>` + T("Para revisar") + `</h2>` + strings.Join(avisos, ""))
 	}
 	informeRevision(&b, R, e)
+	informeDiag(&b, e)
 
 	cabeza := fmt.Sprintf(`<table><thead><tr><th>IP</th><th>%s</th><th>%s</th><th>%s</th><th>MAC</th><th>%s</th></tr></thead><tbody>`, T("Nombre"), T("Qué es"), T("Marca y modelo"), T("Servicios"))
 	fila := func(x Equipo) {

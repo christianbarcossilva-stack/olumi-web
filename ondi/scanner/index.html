@@ -14,12 +14,12 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website"><meta property="og:url" content="https://unitytech.uy/ondi/scanner/">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ondi Scanner","applicationCategory":"NetworkingApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.9.4","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/"},"url":"https://unitytech.uy/ondi/scanner/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ondi Scanner","applicationCategory":"NetworkingApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.10.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Unity Tech","url":"https://unitytech.uy/"},"url":"https://unitytech.uy/ondi/scanner/"}</script>
 <meta name="theme-color" content="#14171A">
 <link rel="icon" href="/ondi/scanner/icono.svg">
 <script>try{if(/^(en|pt)$/.test(new URLSearchParams(location.search).get('idioma')||localStorage.getItem('web.idioma'))){document.documentElement.classList.add('trad0');addEventListener('DOMContentLoaded',function(){var h=document.querySelector('main h1'),k=setInterval(function(){if((h&&h.firstChild&&h.firstChild.__i18n)||performance.now()>2300){clearInterval(k);document.documentElement.classList.remove('trad0')}},30)})}}catch(e){}</script>
 <style>.trad0 main{visibility:hidden}   /* (19/12) en inglés o portugués la página espera a su traducción (unas décimas): así no salta */</style>
-<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="25" data-langs="es,en,pt"></script>
+<script src="/idiomas.js?v=4" data-app="web" data-dic="/i18n/web/" data-v="34" data-langs="es,en,pt"></script>
 <link rel="preload" href="/letras/oxanium-700.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letras/barlow-400.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/letras/barlow-400.woff2?v=1) format("woff2")}
@@ -267,6 +267,16 @@ footer a{color:var(--ti2)}
     </div>
   </div></section>
 
+  <section class="sec" id="diagnostico"><div class="ancho">
+    <h2>Cuando «internet anda mal»</h2>
+    <p class="lede">Tres pruebas que contestan en un minuto de quién es el problema, con el resultado listo para el informe.</p>
+    <div class="trio">
+      <div><i class="hilo" style="--c:var(--h7)"></i><h3>¿Dónde se corta?</h3><p>Mira cada router hasta el destino y te dice si falla tu red, tu router o el operador.</p></div>
+      <div><i class="hilo" style="--c:var(--h9)"></i><h3>El canal de wifi más libre</h3><p>Muestra las redes de alrededor en cada canal y a cuál conviene pasar la tuya.</p></div>
+      <div><i class="hilo" style="--c:var(--h1)"></i><h3>La velocidad real</h3><p>Mide entre dos compus, o con el celular, sin usar internet. Avisa si un cable quedó en 100 en vez de 1000.</p></div>
+    </div>
+  </div></section>
+
   <section class="sec" id="camaras"><div class="ancho camaras">
     <div>
       <h2>Encuentra las cámaras que otro escáner no ve</h2>
@@ -495,6 +505,6 @@ footer a{color:var(--ti2)}
   const ua = navigator.userAgent; elegir(/Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? tabs[1] : /Linux/.test(ua) && !/Android/.test(ua) ? tabs[2] : tabs[0]);
 })();
 </script>
-<script src="/descargas.js?v=19" defer></script>
+<script src="/descargas.js?v=20" defer></script>
 </body>
 </html>
