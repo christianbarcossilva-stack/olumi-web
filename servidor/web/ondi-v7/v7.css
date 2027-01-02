@@ -119,18 +119,15 @@ html.js .rackvivo[data-a="solo"]{transform:perspective(1600px) rotateX(8deg) tra
 html.js .rackvivo[data-a="solo"].vio{transform:none}
 /* el cierre: el logo se dibuja, hilo por hilo */
 .fin .finc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:center}
-.fin .marca{width:clamp(96px,13vw,168px);height:auto;border-radius:18%;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+.fin .marca{width:clamp(96px,13vw,168px);height:auto;border-radius:22.5%;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
 .fin h2{font-size:clamp(48px,7vw,104px);max-width:13ch}
-.fin .marca .h{stroke-dasharray:30;stroke-dashoffset:0}
-html.js .fin .finc[data-a="solo"] .marca .h{stroke-dashoffset:30;transition:stroke-dashoffset 1.1s var(--ease);transition-delay:calc(.25s + var(--k)*.12s)}
-html.js .fin .finc[data-a="solo"].vio .marca .h{stroke-dashoffset:0}
-html.js .fin .finc[data-a="solo"] .marca .pto{transform-origin:5px 22px;transform:scale(0);transition:transform .6s cubic-bezier(.3,1.5,.5,1) 1.2s}
-html.js .fin .finc[data-a="solo"].vio .marca .pto{transform:none}
+html.js .fin .finc[data-a="solo"] .marca{opacity:0;transform:scale(.82) rotate(-6deg);transition:opacity .5s,transform .8s cubic-bezier(.3,1.5,.5,1) .15s}
+html.js .fin .finc[data-a="solo"].vio .marca{opacity:1;transform:none}
 @media (max-width:700px){.fin .finc{grid-template-columns:1fr;justify-items:start}}
 @media (prefers-reduced-motion:reduce){
   .ch .dev,.cine .bg iframe{transform:none!important}
   html.js [data-a]>*,html.js [data-a="solo"],html.js .tapa h1 .ln,.baja,.ch .cifras>div{opacity:1!important;transform:none!important;clip-path:none!important}
-  html.js .fin .finc[data-a="solo"] .marca .h{stroke-dashoffset:0!important}html.js .fin .finc[data-a="solo"] .marca .pto{transform:none!important}
+  html.js .fin .finc[data-a="solo"] .marca{opacity:1!important;transform:none!important}
   .pin b,.pin::before,.pin::after{transition:none!important}.fund{display:none}}
 
 /* (18/12) de noche, la maqueta y su foto levantan los negros hasta el gris del fondo (contraste .88 y brillo 1,12). Christian: «se ve oscura de más, depende mucho del monitor» */

@@ -20,7 +20,7 @@ Lenguaje común: base squircle (rx 230 en 1024) con gradiente y luz arriba a la 
 
 **Ondi Cámaras y Ondi Wifi** — ya están en la prueba: `ondi/herr-beta/camaras/icono.svg` y `ondi/herr-beta/wifi/icono.svg` (favicon, cabecera y logo de los informes). Al pasar `herr-beta` → `herr` quedan en lo público, y `ondi/scanner/armar/armar.sh` arma los programas Ondi Cámaras y Ondi Wifi (.exe/.app) con ese mismo `../herr/<herramienta>/icono.svg`. Las páginas públicas `ondi/camaras/` y `ondi/wifi/` y la tienda/descargas que muestren el ícono viejo: revisar y cambiar en el mismo pase.
 
-**Ondi** — en la beta ya está. Para el pase, además de copiar `ondi/beta` a `ondi/app`: `ondi/app/icono-{180,192,512}.png` ← `pase/ondi-*.png` (el manifest, `maskable` aparte con `pase/ondi-512-maskable.png`), `ondi/icono.svg` ← `ondi-3d-chico.svg`, el logo de los hilos en `ondi/index.html` y `ondi/scanner/index.html`, y el programa de compu (`servidor/escritorio-ondi`, `icono.png` y `ondi.icns`).
+**Ondi** — pasado a los clientes el 2/1/2027 (Christian: «segui con lo que haya quedado pendiente», a la pregunta del pase): app oficial, webs de Ondi y del Scanner, imagen para compartir, programa de compu 0.2.1 (Windows, Mac y Linux), ícono, arranque y widget del iPhone. Los hilos quedan como la línea fina de arriba y en el cierre de la web.
 
 **Olumi** — no se tocó nada de la app ni de la web. Archivos listos en `pase/`:
 - `olumi/app/icono-180.png` y `olumi/beta/icono-180.png` (apple-touch) ← `pase/olumi-180.png`
